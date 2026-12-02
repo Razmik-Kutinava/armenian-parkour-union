@@ -5,54 +5,52 @@
 
 ## Задача
 
-11.3 — школа и возраст: пробное 30 дней после email (+ родитель ≤12); запрет «приду»/покупки до апрува родителя.
+11.4 — покупка пакета/разового: один pending|active; реквизиты; ручное подтверждение админом → active; заглушка карты.
 
 ## Файлы (ожидаемо)
 
-- `src/lib/server/services/school/eligibility.ts` (+ test) — возраст ≤12, `schoolReady` / отказ для «приду» и покупки
-- `src/lib/server/services/school/trial.ts` (+ test) — идемпотентная выдача `school_trials` (30 дней)
-- `src/lib/server/services/school/guardian.ts` (+ test) — запрос/подтверждение `school_guardian_confirmations` (token hash)
-- `src/lib/server/services/school/guardian-mail.ts` — письмо опекуну со ссылкой
-- `src/routes/[[lang=lang]]/(site)/school/guardian-confirm/+page.server.ts` (+ svelte) — публичная ссылка из письма
-- хуки вызова `ensureSchoolTrial` / `requestSchoolGuardian`: `verify-email`, `complete-profile` (и при необходимости cabinet profile update)
-- i18n: ключи страницы и `mail.school_guardian.*` (en/ru/hy)
+- `src/lib/server/services/school/purchase.ts` (+ test) — заказ: `schoolReady` → продукт → один live → `payments` pending `manual` + `school_packages` pending + ledger `package_purchase`
+- `src/lib/server/services/school/payment-effects.ts` (+ test) — `paid` → active/`starts_at`/`ends_at`/ledger `payment_confirmed`; `cancelled`/`refunded` → package `cancelled` + ledger
+- `src/lib/server/services/payments/effects.ts` — подключить `school_package` в `paymentEffects`
+- `src/routes/[[lang=lang]]/(site)/cabinet/school/+page.server.ts` (+ svelte) — каталог, заказ переводом, реквизиты + назначение, заглушка карты
+- i18n: ключи кабинета школы / покупки / заглушки карты (en/ru/hy)
 
 ## Не ломать
 
-- Федеральные согласия `consents` / `03` § 13 для &lt;18 (события, членство) — не смешивать со школьным опекуном
-- Better Auth verify/reset — не ломать `verifyEmail` / `completeProfile` happy-path
-- Unique `school_trials.user_id` и append-only ledger — не трогать
-- Админка школы 11.2 (`school.manage`, CRUD) — без регрессий
+- Онлайн-платежи членства/доната/`event_fee` и `startOnlinePayment` / VPOS — не трогать сценарии
+- `confirmPaymentManually` / `recordManualPayment` контракт (комментарий, audit `payment.confirm_manual`)
+- `schoolReady` / пробное / опекун 11.3 — гейт покупки только через `ok`
+- Unique `school_packages_one_live_key` и append-only `school_ledger`
 
 ## Проверка
 
-- `npx vitest run src/lib/server/services/school`
+- `npx vitest run src/lib/server/services/school/purchase.test.ts src/lib/server/services/school/payment-effects.test.ts`
 - `npm run check` · `npm run lint`
 
 ## Риск
 
-`high` (данные ≤12 / опекун, токены в письме, гейты покупки и «приду»)
+`high` (платежи / побочные эффекты `school_package`, деньги, активация пакета)
 
 ## Читать
 
-- `10` § 4, § 6.1, § 8.1, § 16 п.3 · `09` этап 11 задача 11.3 · `02` § 13 `school_trials` / `school_guardian_confirmations` · `03` § 13 (не ломать федеральное) · `zone-notes` Школа
+- `10` § 5.1–5.3, § 9.1, § 16 п.4 · `09` этап 11 задача 11.4 · `02` § 13 `school_packages` / `school_ledger` · `07` § 3, § 9–10 · `zone-notes` Школа + Платежи
 
 ## Решения SPEC
 
-1. **Порог школы:** `ageOn(birthDate, today) <= 12` → нужен `school_guardian_confirmations` с `confirmed_at`; с 13 — школьный опекун не нужен. Федеральный `<18` / `consents` не трогаем.
-2. **`schoolReady(db, userId)`** (единый гейт): `ok` | `email_unverified` | `birth_date_missing` | `guardian_required` | `user_blocked`. `ok` обязателен для «приду» и покупки пакета (сервисы 11.4/11.5 вызывают тот же гейт; в 11.3 — тесты на отказ).
-3. **Пробное:** `ensureSchoolTrial` только при `schoolReady === ok` и ещё нет строки; `issued_at = now`, `expires_at = now + 30d`; идемпотентно (unique user). Не выдавать до апрува ≤12.
-4. **Опекун:** данные из профиля (`guardianName` / `guardianEmail`); письмо со ссылкой; токен `randomBytes(32)` base64url, в БД только sha256 hex (как cashier); TTL **7 суток**; повторная отправка — новый ряд + новый токен (старые неподтверждённые просто истекают). Подтверждение — публичный `GET/POST` `/school/guardian-confirm?token=` → `confirmed_at` → `ensureSchoolTrial`.
-5. **Когда слать / выдавать:** после `completeProfile` (и update профиля с birthDate), если email verified и ≤12 без confirm — `requestSchoolGuardian`; если ≥13 и verified — `ensureSchoolTrial`. После `verifyEmail` при известном `userId` (сессия) — то же. Лениво: любой вызов `schoolReady`/`ensure` не шлёт письмо сам.
-6. **Не в 11.3:** UI покупки/«приду»/QR/кабинет школы, списание пробного, письмо после списания, миграции, админка опекунов.
+1. **Заказ (волна A):** только перевод. `orderSchoolPackage(db, userId, productId, locale)` при `schoolReady === ok`, продукт `published` не удалён; сумма/валюта/срок/занятия — снимок с продукта на сервере. Создаёт `payments` (`kind=school_package`, `provider=manual`, `status=pending`, `expires_at = now + payment_wait_minutes`, `locale`) + `school_packages` (`pending`, `remaining_sessions = sessions_count`, `payment_id`) + ledger `package_purchase` (`delta_sessions=0`). Без `startOnlinePayment` / VPOS.
+2. **Один live:** partial unique уже в БД. Повторный заказ при живом `pending|active` → отказ `already_active` (если есть pending того же продукта и платёж ещё `pending` и не истёк — вернуть существующий `reused`, без второй строки). Другой продукт при живом — отказ.
+3. **Реквизиты:** в ЛК после заказа — `site_settings.requisites` + назначение (ФИО + короткий id платежа/заказа). Карта — только UI-заглушка «скоро», без провайдера.
+4. **Подтверждение:** существующий `confirmPaymentManually` → `paymentEffects.school_package.paid`: пакет `active`, `starts_at=now`, `ends_at = duration_days ? starts+days : null` (разовое — null), `remaining_sessions` без изменения (= sessions), ledger `payment_confirmed`. Членство федерации не требуется.
+5. **Отмена/возврат:** `cancelled` (expire cron или админ) — пакет `pending` → `cancelled` + ledger `package_cancelled`; `refunded` — `pending|active` → `cancelled` + ledger (сессии деньгами не возвращаем автоматически, `10` § 9.3). Письмо refund — уже через `withRefundLetter`.
+6. **Не в 11.4:** QR/«приду»/скан/история списаний (11.5–11.6), сгорание и письма остатка (11.7), наличные через тренера (B), главная (11.8), миграции.
 
 ## Migration Gate
 
-Не нужна (таблицы 0020 уже на `parkour_dev`).
+Не нужна (схема 0020 уже на `parkour_dev`).
 
 ## Фазы
 
 - [x] SPEC
-- [x] RED `64d937b`
-- [x] GREEN `71f4fdb`
+- [ ] RED
+- [ ] GREEN
 - [ ] REVIEW (этапа / волны — позже)
