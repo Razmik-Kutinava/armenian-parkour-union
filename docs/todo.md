@@ -50,7 +50,7 @@
 
 ## Фазы
 
-- [ ] SPEC
-- [ ] RED
-- [ ] GREEN
+- [x] SPEC
+- [x] RED `1c660c8`
+- [x] GREEN
 - [ ] REVIEW (этапа / волны — позже)

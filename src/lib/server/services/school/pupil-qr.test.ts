@@ -25,9 +25,10 @@ describe('school: pupil QR', () => {
 				now: new Date(now.getTime() + 61_000)
 			})
 		).toEqual({ ok: false, reason: 'expired' });
-		expect(verifyPupilQr(issued.token, { secret: 'wrong-secret-32-characters!!!!', now })).toEqual(
-			{ ok: false, reason: 'invalid' }
-		);
+		expect(verifyPupilQr(issued.token, { secret: 'wrong-secret-32-characters!!!!', now })).toEqual({
+			ok: false,
+			reason: 'invalid'
+		});
 		expect(verifyPupilQr('not-a-token', { secret: SECRET, now })).toEqual({
 			ok: false,
 			reason: 'invalid'

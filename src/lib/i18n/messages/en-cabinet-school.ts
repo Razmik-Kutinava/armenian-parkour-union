@@ -1,9 +1,9 @@
-/** Cabinet school packages: buy by transfer, requisites, card stub (docs/10 § 9.1). */
+/** Cabinet school: packages, QR, slots, «I'll come», debit history (docs/10). */
 export const enCabinetSchool = {
 	'cabinet.nav.school': 'School',
-	'cabinet.school.title': 'School packages',
+	'cabinet.school.title': 'School',
 	'cabinet.school.lead':
-		'Choose a package and pay by bank transfer. An admin confirms the payment.',
+		'Your package balance, QR for check-in, upcoming slots, and session history.',
 	'cabinet.school.catalog': 'Tariffs',
 	'cabinet.school.sessions': '{count} sessions',
 	'cabinet.school.duration': '{days} days',
@@ -24,5 +24,32 @@ export const enCabinetSchool = {
 	'cabinet.school.error.product': 'This tariff is unavailable.',
 	'cabinet.school.error.unavailable': 'Ordering is temporarily unavailable.',
 	'cabinet.school.error.ready': 'School access is not ready yet.',
-	'cabinet.school.ordered': 'Order created. Transfer the amount using the details below.'
+	'cabinet.school.error.slot': 'This slot is unavailable.',
+	'cabinet.school.error.slotStarted': 'The slot has already started.',
+	'cabinet.school.error.full': 'No places left on this slot.',
+	'cabinet.school.error.noIntent': 'You are not marked as coming.',
+	'cabinet.school.ordered': 'Order created. Transfer the amount using the details below.',
+	'cabinet.school.trialTitle': 'Free trial',
+	'cabinet.school.trialUntil': 'Valid until {date}',
+	'cabinet.school.qrTitle': 'Check-in QR',
+	'cabinet.school.qrLead': 'Show this code to your coach at the session. It refreshes often.',
+	'cabinet.school.qrLabel': 'School check-in QR code',
+	'cabinet.school.qrTtl': 'Refreshes about every {seconds} seconds.',
+	'cabinet.school.qrBlocked': 'QR is available after school access is ready.',
+	'cabinet.school.slotsTitle': 'Upcoming sessions',
+	'cabinet.school.slotsEmpty': 'No upcoming sessions in the calendar yet.',
+	'cabinet.school.come': "I'll come",
+	'cabinet.school.cancelCome': 'Cancel',
+	'cabinet.school.slotKind.regular': 'Regular',
+	'cabinet.school.slotKind.open_free': 'Open free',
+	'cabinet.school.ledgerTitle': 'Session history',
+	'cabinet.school.ledgerEmpty': 'No session debits yet.',
+	'cabinet.school.ledger.session_scan': 'Checked in (QR)',
+	'cabinet.school.ledger.session_manual': 'Checked in (manual)',
+	'cabinet.school.ledger.trial_consumed': 'Trial used',
+	'cabinet.school.ledger.open_free_attend': 'Open free session',
+	'cabinet.school.ledger.attend_repeat': 'Repeat check-in',
+	'cabinet.school.ledger.session_return': 'Session returned',
+	'cabinet.school.ledger.package_burn': 'Sessions expired',
+	'cabinet.school.ledger.reversal': 'Correction'
 } as const;

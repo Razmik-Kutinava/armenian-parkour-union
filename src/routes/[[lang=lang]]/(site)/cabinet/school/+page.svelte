@@ -3,9 +3,13 @@
 	import { formatPrice } from '#lib/money.ts';
 	import { currentLocale, t } from '#lib/i18n/index.svelte.ts';
 	import type { PageProps } from './$types';
+	import SchoolLedger from './SchoolLedger.svelte';
+	import SchoolQr from './SchoolQr.svelte';
+	import SchoolSlots from './SchoolSlots.svelte';
 
 	let { data, form }: PageProps = $props();
 	const canBuy = $derived(data.ready === 'ok' && (!data.live || data.live.status === 'pending'));
+	const canAct = $derived(data.ready === 'ok');
 </script>
 
 <svelte:head>
@@ -56,6 +60,24 @@
 			{/if}
 		</section>
 	{/if}
+
+	{#if data.trial?.status === 'active'}
+		<section class="rounded-md border border-line bg-surface p-4">
+			<h2 class="text-xl font-bold text-ink-900">{t('cabinet.school.trialTitle')}</h2>
+			<p class="text-ink-700">
+				{t('cabinet.school.trialUntil', {
+					date: new Date(data.trial.expiresAt).toLocaleDateString(currentLocale(), {
+						dateStyle: 'long',
+						timeZone: 'Asia/Yerevan'
+					})
+				})}
+			</p>
+		</section>
+	{/if}
+
+	<SchoolQr qr={data.qr} />
+	<SchoolSlots slots={data.slots} {canAct} intentError={form?.intentError} />
+	<SchoolLedger rows={data.ledger} />
 
 	<section class="flex flex-col gap-4">
 		<h2 class="text-xl font-bold text-ink-900">{t('cabinet.school.catalog')}</h2>
