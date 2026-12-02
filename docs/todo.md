@@ -10,10 +10,12 @@
 ## Файлы (ожидаемо)
 
 - `src/lib/server/services/school/purchase.ts` (+ test) — заказ: `schoolReady` → продукт → один live → `payments` pending `manual` + `school_packages` pending + ledger `package_purchase`
+- `src/lib/server/services/school/purchase-read.ts` — каталог / live-пакет для кабинета
 - `src/lib/server/services/school/payment-effects.ts` (+ test) — `paid` → active/`starts_at`/`ends_at`/ledger `payment_confirmed`; `cancelled`/`refunded` → package `cancelled` + ledger
 - `src/lib/server/services/payments/effects.ts` — подключить `school_package` в `paymentEffects`
 - `src/routes/[[lang=lang]]/(site)/cabinet/school/+page.server.ts` (+ svelte) — каталог, заказ переводом, реквизиты + назначение, заглушка карты
 - i18n: ключи кабинета школы / покупки / заглушки карты (en/ru/hy)
+- `src/lib/validation/int-field.ts` — CI: school form без `server_only_import` через `events`
 
 ## Не ломать
 
