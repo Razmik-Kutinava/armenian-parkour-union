@@ -19,6 +19,7 @@ const KEYS = [
 	'payment_wait_minutes',
 	'points_suspicious',
 	'requisites',
+	'school',
 	'site_name',
 	'socials',
 	'volunteer'
@@ -94,6 +95,14 @@ describe('seed: site_settings values', () => {
 			min_amount: 100,
 			burst_count: 5,
 			burst_hours: 24
+		});
+	});
+
+	it('school: slot horizon 14 days, open_free capacity unlimited, QR TTL 60 s (todo 11.2)', () => {
+		expect(SEED_SETTINGS.school).toEqual({
+			slot_horizon_days: 14,
+			open_free_default_capacity: null,
+			qr_ttl_seconds: 60
 		});
 	});
 });

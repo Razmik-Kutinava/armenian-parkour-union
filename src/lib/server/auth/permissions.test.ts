@@ -39,7 +39,8 @@ const expected: Record<string, UserRole[]> = {
 	'training.lessons': ['editor', 'admin'],
 	'training.manage': ['admin'],
 	'training.review': ['moderator', 'admin'],
-	'volunteer.manage': ['admin']
+	'volunteer.manage': ['admin'],
+	'school.manage': ['admin']
 };
 
 const user = (role: UserRole): LocalsUser => ({
