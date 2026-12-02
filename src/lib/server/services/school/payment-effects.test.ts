@@ -1,7 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { insertUser, testDb, testDbUrl } from '../../db/test-db';
-import { payments } from '../../db/schema/payments';
 import { schoolProducts } from '../../db/schema/school';
 import { schoolLedger, schoolPackages } from '../../db/schema/school-packages';
 import { bornYearsAgo } from '../consents/test-support';
@@ -62,10 +61,9 @@ describe.skipIf(!testDbUrl)('school: payment effects', () => {
 			});
 			if (!ordered.ok) throw new Error(ordered.reason);
 
-			const effects = { ...paymentEffects, school_package: schoolPackageEffects() };
 			expect(
 				await confirmPaymentManually(tx, admin, ordered.paymentId, 'Transfer OK', {
-					effects,
+					effects: paymentEffects,
 					ip: null
 				})
 			).toBe('ok');
@@ -109,7 +107,7 @@ describe.skipIf(!testDbUrl)('school: payment effects', () => {
 			if (!singleOrder.ok) throw new Error(singleOrder.reason);
 			expect(
 				await confirmPaymentManually(tx, admin, singleOrder.paymentId, 'Cash', {
-					effects,
+					effects: paymentEffects,
 					ip: null
 				})
 			).toBe('ok');
@@ -137,12 +135,8 @@ describe.skipIf(!testDbUrl)('school: payment effects', () => {
 				await effects.cancelled?.(tx, { ...pay, status: 'cancelled' }, after);
 			});
 			expect(
-				(
-					await tx
-						.select()
-						.from(schoolPackages)
-						.where(eq(schoolPackages.id, ordered.packageId))
-				)[0].status
+				(await tx.select().from(schoolPackages).where(eq(schoolPackages.id, ordered.packageId)))[0]
+					.status
 			).toBe('cancelled');
 
 			const user2 = await pupil(tx);
@@ -162,12 +156,8 @@ describe.skipIf(!testDbUrl)('school: payment effects', () => {
 				await effects.refunded?.(tx, { ...pay, status: 'refunded' }, after);
 			});
 			expect(
-				(
-					await tx
-						.select()
-						.from(schoolPackages)
-						.where(eq(schoolPackages.id, ordered2.packageId))
-				)[0].status
+				(await tx.select().from(schoolPackages).where(eq(schoolPackages.id, ordered2.packageId)))[0]
+					.status
 			).toBe('cancelled');
 
 			const cancels = await tx
@@ -175,9 +165,6 @@ describe.skipIf(!testDbUrl)('school: payment effects', () => {
 				.from(schoolLedger)
 				.where(eq(schoolLedger.entryType, 'package_cancelled'));
 			expect(cancels.length).toBeGreaterThanOrEqual(2);
-
-			// keep payments import used when asserting nothing else mutated paid row shape
-			expect(payments).toBeTruthy();
 		});
 	});
 });

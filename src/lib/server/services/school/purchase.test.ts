@@ -139,14 +139,19 @@ describe.skipIf(!testDbUrl)('school: orderSchoolPackage', () => {
 				reason: 'email_unverified'
 			});
 
-			const draft = await publishedProduct(tx, { status: 'draft', code: `d_${crypto.randomUUID().slice(0, 8)}` });
+			const draft = await publishedProduct(tx, {
+				status: 'draft',
+				code: `d_${crypto.randomUUID().slice(0, 8)}`
+			});
 			const user = await readyUser(tx);
 			expect(await orderSchoolPackage(tx, user.id, draft.id, 'en', deps)).toEqual({
 				ok: false,
 				reason: 'product_unavailable'
 			});
 
-			expect(await orderSchoolPackage(tx, user.id, product.id, 'en', { waitMinutes: null, now })).toEqual({
+			expect(
+				await orderSchoolPackage(tx, user.id, product.id, 'en', { waitMinutes: null, now })
+			).toEqual({
 				ok: false,
 				reason: 'unavailable'
 			});

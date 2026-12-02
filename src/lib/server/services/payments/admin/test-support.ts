@@ -7,6 +7,7 @@ import { donationEffects } from '../../donations/effects';
 import { effectsWith } from '../../memberships/test-support';
 import { eventFeeEffects } from '../../registrations/payment-effects';
 import { SETTINGS, SITE } from '../../registrations/test-support';
+import { schoolPackageEffects } from '../../school/payment-effects';
 import type { PaymentEffects } from '../effects';
 import { withRefundLetter } from '../refund-letter';
 import type { ManualPaymentInput } from './manual';
@@ -22,7 +23,12 @@ export async function staff(tx: LimitDb, role: UserRole = 'admin') {
 export function allEffects(send: (mail: Mail) => Promise<void>): PaymentEffects {
 	const eventFee = eventFeeEffects({ send, siteUrl: SITE, settings: async () => SETTINGS });
 	return withRefundLetter(
-		{ ...effectsWith(send), donation: donationEffects({ send }), event_fee: eventFee },
+		{
+			...effectsWith(send),
+			donation: donationEffects({ send }),
+			event_fee: eventFee,
+			school_package: schoolPackageEffects()
+		},
 		send
 	);
 }

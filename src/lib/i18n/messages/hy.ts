@@ -6,6 +6,7 @@ import { hyCabinetPrivacy } from './hy-cabinet-privacy';
 import { hyCabinetOrders } from './hy-cabinet-orders';
 import { hyCabinetPoints } from './hy-cabinet-points';
 import { hyCabinetProgress } from './hy-cabinet-progress';
+import { hyCabinetSchool } from './hy-cabinet-school';
 import { hyCabinetVideos } from './hy-cabinet-videos';
 import { hyCertificates } from './hy-certificates';
 import { hyCertificatesAdmin } from './hy-certificates-admin';
@@ -73,6 +74,7 @@ export const hy: Partial<Messages> = {
 	...hyCabinetEvents,
 	...hyCabinetVideos,
 	...hyCabinetOrders,
+	...hyCabinetSchool,
 	...hyVideosAdmin,
 	...hyDashboard,
 	...hyShopAdmin,

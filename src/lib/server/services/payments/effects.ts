@@ -8,6 +8,7 @@ import { membershipEffects } from '../memberships/effects';
 import { membershipPeriodMonths } from '../memberships/fee';
 import { eventFeeEffects } from '../registrations/payment-effects';
 import { registrationSettings } from '../registrations/settings';
+import { schoolPackageEffects } from '../school/payment-effects';
 import { withRefundLetter } from './refund-letter';
 
 export type PaymentRow = typeof payments.$inferSelect;
@@ -39,7 +40,8 @@ export const paymentEffects: PaymentEffects = withRefundLetter(
 			send: sendMail,
 			siteUrl: PUBLIC_SITE_URL,
 			settings: registrationSettings
-		})
+		}),
+		school_package: schoolPackageEffects()
 	},
 	sendMail
 );

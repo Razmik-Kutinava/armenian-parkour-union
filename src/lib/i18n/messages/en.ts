@@ -5,6 +5,7 @@ import { enCabinetPrivacy } from './en-cabinet-privacy';
 import { enCabinetOrders } from './en-cabinet-orders';
 import { enCabinetPoints } from './en-cabinet-points';
 import { enCabinetProgress } from './en-cabinet-progress';
+import { enCabinetSchool } from './en-cabinet-school';
 import { enCabinetVideos } from './en-cabinet-videos';
 import { enCertificates } from './en-certificates';
 import { enCertificatesAdmin } from './en-certificates-admin';
@@ -73,6 +74,7 @@ export const en = {
 	...enCabinetEvents,
 	...enCabinetVideos,
 	...enCabinetOrders,
+	...enCabinetSchool,
 	...enVideosAdmin,
 	...enDashboard,
 	...enShopAdmin,

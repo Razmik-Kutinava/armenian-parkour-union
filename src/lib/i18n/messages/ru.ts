@@ -6,6 +6,7 @@ import { ruCabinetPrivacy } from './ru-cabinet-privacy';
 import { ruCabinetOrders } from './ru-cabinet-orders';
 import { ruCabinetPoints } from './ru-cabinet-points';
 import { ruCabinetProgress } from './ru-cabinet-progress';
+import { ruCabinetSchool } from './ru-cabinet-school';
 import { ruCabinetVideos } from './ru-cabinet-videos';
 import { ruCertificates } from './ru-certificates';
 import { ruCertificatesAdmin } from './ru-certificates-admin';
@@ -73,6 +74,7 @@ export const ru: Partial<Messages> = {
 	...ruCabinetEvents,
 	...ruCabinetVideos,
 	...ruCabinetOrders,
+	...ruCabinetSchool,
 	...ruVideosAdmin,
 	...ruDashboard,
 	...ruShopAdmin,
