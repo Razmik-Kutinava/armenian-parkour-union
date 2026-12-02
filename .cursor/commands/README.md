@@ -7,7 +7,7 @@
 | `/start` | начало сессии: где мы, что в работе, что блокирует | `/spec`, `/sbr`, `/review` или `/trim` |
 | `/spec` | задача с логикой: todo, файлы, «Не ломать», «Проверка» | `/sbr` (сразу, если нет миграции и вопросов) |
 | `/sbr` | RED → GREEN → push задачи (тесты задачи, check, lint; CI не ждать) | `/spec` следующей или `/review` этапа |
-| `/review` | **один раз на этап**: local (весь Vitest) → субагенты по риску на дифф этапа (`high`: `bugbot` + `security-review`, `normal`: `bugbot`, `low`: нет) + `/crit-audit` → PROGRESS + `/trim` → push → CI до зелёного | `/deploy` по апруву |
+| `/review` | **один раз на этап**: local → субагенты по риску **один выстрел** (`high`: bugbot+security, `normal`: bugbot, `low`/пусто: нет; повтор только после K1–K5) + `/crit-audit` → PROGRESS + `/trim` → push → CI | `/deploy` по апруву |
 | `/crit-audit` | только K1–K5, каждая находка с падающим тестом, журнал `docs/critical-ledger.md` | `CLEAN` → дальше; `BLOCKED` → `/sbr` |
 | `/trace-bug` | баг в оплате, правах, баллах — разбор цепочки до правок | `/spec` или `/sbr` |
 | `/deploy` | только по явному апруву владельца | `/spec` |

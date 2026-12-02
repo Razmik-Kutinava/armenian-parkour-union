@@ -7,10 +7,10 @@
 2. **RED:** падающий тест → коммит `test: … [RED]` → сразу GREEN (стоп — только если просили «только RED»).
 3. **GREEN:** реализация → тесты задачи зелёные → `npm run check`, `npm run lint` → коммит `feat: … [GREEN]`. Полный `npm run test` и весь e2e не гонять — это CI и `/review` этапа.
 4. **Закрытие:** статус прошлого CI (`gh run list -L 1 -w CI --json conclusion,headSha -q '.[0]'`; `failure` — сначала `ci-investigator` и фикс) → одна строка в «В работе» `PROGRESS.md` (межзадачные заметки — в раздел зоны `zone-notes.md`) → `git push`, CI не ждать.
-5. Длинный прогон — субагент `shell`; один тестовый файл — сам.
+5. Тесты — сам. `explore` в BUILD не звать. Субагент только `ci-investigator` при красном прошлом CI.
 
 ## Отчёт
-Сделано | Не сделано + команды тестов задачи + PASS/FAIL · прошлый CI: success / failure / in_progress. `Коммит: <хеш>` · `Субагент: shell | explore | нет`
+Сделано | Не сделано + команды тестов + PASS/FAIL · прошлый CI · `Коммит: <хеш>` · `Субагент: нет | ci-investigator`
 
 ## Обязательно в конце
 
