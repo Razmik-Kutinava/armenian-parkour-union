@@ -2,7 +2,7 @@ import type { MessageKey } from '#lib/i18n/translate.ts';
 
 /* docs/07 section 3 p. 7: what the return page says and where it leads, by the status we hold. */
 
-export type PaymentKind = 'membership' | 'donation' | 'event_fee';
+export type PaymentKind = 'membership' | 'donation' | 'event_fee' | 'school_package';
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'cancelled' | 'refunded';
 export type ReturnMode = 'success' | 'cancel';
 /** `eventSlug` — the event of an event fee, if it opens on the site. */
@@ -21,7 +21,8 @@ export const CHECK_EVERY_MS = 3_000;
 const retryPath: Record<PaymentKind, string> = {
 	membership: '/cabinet/membership',
 	donation: '/donate',
-	event_fee: '/events'
+	event_fee: '/events',
+	school_package: '/cabinet'
 };
 
 const home = { path: '/', label: 'payment.toHome' } as const;

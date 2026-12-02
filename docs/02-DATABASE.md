@@ -23,7 +23,7 @@
 - **Многоязычные тексты:** `jsonb` вида `{"en": "...", "hy": "...", "ru": "..."}`. Язык `en` обязателен, при отсутствии перевода сайт показывает `en` (решение 2026-10-07).
 - **Имена:** таблицы и поля `snake_case`, английский. Таблицы во множественном числе.
 - **Файлы:** в БД хранится только ключ в хранилище (`*_key`), не полный URL.
-- **Append-only таблицы:** `points_ledger`, `audit_log`, `payment_webhook_events`, `perk_redemptions`. Записи не обновляются и не удаляются. Запретить `UPDATE` и `DELETE` триггером.
+- **Append-only таблицы:** `points_ledger`, `audit_log`, `payment_webhook_events`, `perk_redemptions`, `school_ledger`. Записи не обновляются и не удаляются. Запретить `UPDATE` и `DELETE` триггером.
 - **Автор изменений:** поля `created_by`, `reviewed_by` и т. п. ссылаются на `users.id`. `null` означает «система».
 - **Транзакции:** всё, что меняет несколько таблиц сразу (баллы + баланс, сертификат + степень + баллы, заказ + списание + остаток), выполняется одной транзакцией в сервисе.
 
@@ -44,7 +44,7 @@
 | `event_status` | `draft`, `published`, `finished`, `cancelled`, `archived` |
 | `discipline` | `speed`, `style`, `tricking`, `freerun`, `other` |
 | `registration_status` | `registered`, `pending_payment`, `waitlist`, `cancelled`, `attended`, `no_show` |
-| `payment_kind` | `membership`, `donation`, `event_fee` |
+| `payment_kind` | `membership`, `donation`, `event_fee`, `school_package` (этап 11) |
 | `payment_status` | `pending`, `paid`, `failed`, `cancelled`, `refunded` |
 | `video_status` | `pending`, `approved`, `rejected` |
 | `points_reason` | `certificate`, `event_registration`, `event_participation`, `event_place`, `video`, `manual`, `shop_order`, `shop_refund`, `reversal`, `volunteer_participation`, `volunteer_report` (два последних — этап 10) |
@@ -58,6 +58,10 @@
 | `perk_kind` | `reusable`, `single` (этап 10) |
 | `volunteer_request_status` | `draft`, `open`, `finished`, `cancelled` (этап 10) |
 | `volunteer_answer` | `invited`, `accepted`, `declined`, `expired`, `excused`, `attended`, `no_show` (этап 10) |
+| `school_product_kind` | `single`, `package` (этап 11) |
+| `school_package_status` | `pending`, `active`, `exhausted`, `expired`, `cancelled` (этап 11) |
+| `school_slot_kind` | `regular`, `open_free` (этап 11) |
+| `school_ledger_type` | `package_purchase`, `payment_confirmed`, `package_cancelled`, `session_scan`, `session_manual`, `session_return`, `package_burn`, `trial_issued`, `trial_consumed`, `open_free_attend`, `attend_repeat`, `reversal` (этап 11) |
 
 Роль `user_role` это системный доступ. **Тренер и судья не роли:** это участник, у которого есть профиль в `staff_profiles` и действующий сертификат. Права по ролям описаны в `04-ROLES-PERMISSIONS.md`.
 
@@ -833,9 +837,150 @@
 
 ---
 
+## 13. Школа (пакеты и посещения)
+
+Источник правил — `docs/10-SCHOOL.md`. Миграция `0020_school` (откат `scripts/rollback/0020_down.sql`; значение `payment_kind.school_package` откатом не снимается).
+
+### `training_places`
+Справочник мест тренировок.
+| Поле | Тип | Описание |
+|---|---|---|
+| id | uuid PK | |
+| title | jsonb | i18n |
+| address | text null | |
+| status | content_status default 'draft' | `archived` вместо удаления |
+| sort_order | integer default 0 | |
+| created_at, updated_at | timestamptz | |
+
+Индексы: (`status`, `sort_order`).
+
+### `school_products`
+Каталог разовых и абонементов; смена цены не трогает купленные пакеты.
+| Поле | Тип | Описание |
+|---|---|---|
+| id | uuid PK | |
+| code | text unique | код продукта (`package_6`, …) |
+| kind | school_product_kind | `single` / `package` |
+| title | jsonb | |
+| description | jsonb null | |
+| sessions_count | smallint, check ≥ 1 | |
+| duration_days | integer null, check null or ≥ 1 | `null` — без срока (разовое) |
+| amount_minor | integer, check > 0 | |
+| currency | char(3) default 'AMD' | |
+| status | content_status default 'draft' | |
+| sort_order | integer default 0 | |
+| created_at, updated_at | timestamptz | |
+
+### `school_groups`
+| Поле | Тип | Описание |
+|---|---|---|
+| id | uuid PK | |
+| title | jsonb | |
+| trainer_user_id | uuid FK users | один тренер на группу (волна A) |
+| default_place_id | uuid FK training_places null | |
+| status | content_status default 'draft' | |
+| created_at, updated_at | timestamptz | |
+
+Индексы: `trainer_user_id`, `status`.
+
+### `school_slot_templates`
+Регулярный шаблон; экземпляры — в `school_slots`.
+| Поле | Тип | Описание |
+|---|---|---|
+| id | uuid PK | |
+| group_id | uuid FK school_groups | |
+| place_id | uuid FK training_places | |
+| trainer_user_id | uuid FK users | |
+| weekday | smallint 0–6 | 0 = воскресенье (`Date.getDay`) |
+| start_time | time | |
+| duration_minutes | smallint ≥ 1 | |
+| kind | school_slot_kind default 'regular' | |
+| capacity | smallint null, check null or ≥ 1 | `null` — без лимита |
+| status | content_status default 'draft' | |
+| created_at, updated_at | timestamptz | |
+
+### `school_slots`
+| Поле | Тип | Описание |
+|---|---|---|
+| id | uuid PK | |
+| template_id | uuid FK school_slot_templates null | |
+| group_id, place_id, trainer_user_id | uuid FK | |
+| starts_at, ends_at | timestamptz | check `ends_at > starts_at` |
+| kind | school_slot_kind | |
+| capacity | smallint null | |
+| cancelled_at | timestamptz null | |
+| rescheduled_from_id | uuid FK school_slots null | |
+| created_at, updated_at | timestamptz | |
+
+### `school_attend_intents`
+«Приду» на слот.
+| Поле | Тип | Описание |
+|---|---|---|
+| id | uuid PK | |
+| user_id | uuid FK users | |
+| slot_id | uuid FK school_slots | |
+| cancelled_at | timestamptz null | |
+| created_at, updated_at | timestamptz | |
+
+Ограничения: unique(`user_id`, `slot_id`) where `cancelled_at is null`.
+
+### `school_packages`
+| Поле | Тип | Описание |
+|---|---|---|
+| id | uuid PK | |
+| user_id | uuid FK users | |
+| product_id | uuid FK school_products | |
+| product_code, product_kind, product_title, sessions_count, duration_days, amount_minor, currency | снимок на момент покупки | |
+| status | school_package_status default 'pending' | |
+| remaining_sessions | smallint ≥ 0 | |
+| starts_at, ends_at | timestamptz null | ставятся при активации |
+| payment_id | uuid FK payments null | |
+| created_at, updated_at | timestamptz | |
+
+Ограничения: unique(`user_id`) where `status in ('pending','active')` — не больше одного живого пакета.
+
+### `school_trials`
+Одно пробное на аккаунт.
+| Поле | Тип | Описание |
+|---|---|---|
+| id | uuid PK | |
+| user_id | uuid FK users unique | |
+| issued_at, expires_at | timestamptz | check `expires_at >= issued_at` |
+| consumed_at | timestamptz null | |
+| consumed_slot_id | uuid FK school_slots null | |
+| created_at, updated_at | timestamptz | |
+
+### `school_ledger`
+**Append-only.** Операции школы; ошибка — запись `reversal` со ссылкой.
+| Поле | Тип | Описание |
+|---|---|---|
+| id | uuid PK | |
+| user_id | uuid FK users | |
+| entry_type | school_ledger_type | |
+| delta_sessions | integer default 0 | |
+| package_id, trial_id, slot_id, payment_id | uuid FK null | |
+| comment | text null | обязателен у `reversal` |
+| reversal_of_id | uuid FK school_ledger null | только у `reversal`; unique |
+| created_by | uuid FK users null | |
+| created_at | timestamptz | |
+
+### `school_guardian_confirmations`
+Подтверждение опекуна по email-ссылке для школы ≤12 (не путать с федеральными `consents`).
+| Поле | Тип | Описание |
+|---|---|---|
+| id | uuid PK | |
+| user_id | uuid FK users | |
+| guardian_name, guardian_email | text | |
+| token_hash | text unique | |
+| token_expires_at | timestamptz | |
+| confirmed_at | timestamptz null | |
+| created_at, updated_at | timestamptz | |
+
+Настройки горизонта слотов, TTL QR и т. п. — ключ `site_settings.school` (seed / админка, не колонки этой миграции).
+
 ## Карта связей
 
-- `users` 1—N `memberships`, `exams`, `certificates`, `event_registrations`, `payments`, `videos`, `points_ledger`, `shop_orders`, `consents`
+- `users` 1—N `memberships`, `exams`, `certificates`, `event_registrations`, `payments`, `videos`, `points_ledger`, `shop_orders`, `consents`, `school_packages`, `school_trials`, `school_attend_intents`, `school_ledger`, `school_guardian_confirmations`
 - `users` 1—N `staff_profiles` (максимум по одному на `kind`)
 - `events` 1—N `event_categories`, `event_registrations`
 - `event_registrations` N—1 `payments` (оплата участия)
@@ -852,6 +997,12 @@
 - `volunteer_partners` 1—N `volunteer_perks`, `partner_cashiers`, `perk_redemptions`
 - `volunteer_cards` 1—N `perk_redemptions` N—1 `volunteer_perks`; `perk_redemptions` N—1 `partner_cashiers`
 - `volunteer_requests` N—1 `events` (необязательно); `volunteer_requests` 1—N `volunteer_invitations` 1—N `volunteer_reports`
+- `training_places` 1—N `school_groups` (default), `school_slot_templates`, `school_slots`
+- `school_groups` 1—N `school_slot_templates`, `school_slots`; N—1 `users` (тренер)
+- `school_slot_templates` 1—N `school_slots`
+- `school_slots` 1—N `school_attend_intents`
+- `school_products` 1—N `school_packages`; `school_packages` N—1 `payments`
+- `school_ledger` ссылается на package / trial / slot / payment (без каскада)
 
 ## Начальные данные (seed)
 

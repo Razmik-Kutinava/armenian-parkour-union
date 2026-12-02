@@ -19,7 +19,12 @@ export const membershipStatus = pgEnum('membership_status', [
 	'expired',
 	'cancelled'
 ]);
-export const paymentKind = pgEnum('payment_kind', ['membership', 'donation', 'event_fee']);
+export const paymentKind = pgEnum('payment_kind', [
+	'membership',
+	'donation',
+	'event_fee',
+	'school_package'
+]);
 export const paymentStatus = pgEnum('payment_status', [
 	'pending',
 	'paid',
@@ -101,4 +106,27 @@ export const volunteerAnswer = pgEnum('volunteer_answer', [
 	'excused',
 	'attended',
 	'no_show'
+]);
+export const schoolProductKind = pgEnum('school_product_kind', ['single', 'package']);
+export const schoolPackageStatus = pgEnum('school_package_status', [
+	'pending',
+	'active',
+	'exhausted',
+	'expired',
+	'cancelled'
+]);
+export const schoolSlotKind = pgEnum('school_slot_kind', ['regular', 'open_free']);
+export const schoolLedgerType = pgEnum('school_ledger_type', [
+	'package_purchase',
+	'payment_confirmed',
+	'package_cancelled',
+	'session_scan',
+	'session_manual',
+	'session_return',
+	'package_burn',
+	'trial_issued',
+	'trial_consumed',
+	'open_free_attend',
+	'attend_repeat',
+	'reversal'
 ]);

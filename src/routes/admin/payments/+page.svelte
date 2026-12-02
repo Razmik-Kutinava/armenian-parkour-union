@@ -14,7 +14,7 @@
 	/* docs/05 section 16: list with filters in the URL; "needs review" is one of them. */
 	let { data }: PageProps = $props();
 
-	const kinds = ['membership', 'donation', 'event_fee'] as const;
+	const kinds = ['membership', 'donation', 'event_fee', 'school_package'] as const;
 	const statuses = ['pending', 'paid', 'failed', 'cancelled', 'refunded'] as const;
 	const columns = $derived<Column[]>([
 		{ key: 'createdAt', label: t('payments.col.date'), sortable: true, class: 'whitespace-nowrap' },

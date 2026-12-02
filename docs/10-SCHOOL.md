@@ -271,28 +271,11 @@ VPOS подключается отдельно (хвост этапа 3); пос
 
 ---
 
-## 14. Черновик схемы (не в `02`, пока нет Migration Gate)
+## 14. Схема БД
 
-Ориентир для задач 11.x; имена уточняются при SPEC первой миграции.
+Канон — `docs/02-DATABASE.md` § 13 (миграция `0020_school`, откат `scripts/rollback/0020_down.sql`).
 
-**Enums (черновик):**  
-`school_product_kind` · `school_package_status` · `school_slot_kind` (`regular`, `open_free`) · `school_ledger_type` · …
-
-**Таблицы (черновик):**
-- `training_places`
-- `school_products` (каталог; цена `amount_minor`, срок дней/null, занятий)
-- `school_groups` (trainer_user_id, …)
-- `school_slot_templates` / `school_slots`
-- `school_attend_intent` («приду»)
-- `school_packages` (user, product snapshot, status, remaining, starts_at, ends_at, payment_id)
-- `school_trials` (user, issued_at, expires_at, consumed_at, …)
-- `school_ledger` (append-only)
-- `school_group_coaches` или trainer на группе — как решит SPEC
-- настройки в `site_settings.school` (TTL QR, горизонт слотов, дефолт лимита open_free, N дней погоды — позже)
-
-**Платежи:** расширить `payment_kind` значением для школы; эффект `paid` → активация пакета.
-
-**Родитель ≤12:** либо расширение `consents`, либо `school_guardian_confirmations` — решить в SPEC A (не плодить дубль с федеральным &lt;18 без нужды).
+Кратко: `training_places`, `school_products`, `school_groups` (тренер — колонка), `school_slot_templates` / `school_slots`, `school_attend_intents`, `school_packages`, `school_trials`, `school_ledger` (append-only), `school_guardian_confirmations` (школа ≤12, не федеральные `consents`); `payment_kind.school_package`. Настройки — `site_settings.school` (seed / 11.2).
 
 ---
 

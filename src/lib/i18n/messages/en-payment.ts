@@ -3,12 +3,15 @@ export const enPayment = {
 	'payment.kind.membership': 'Membership fee',
 	'payment.kind.donation': 'Donation',
 	'payment.kind.event_fee': 'Event fee',
+	'payment.kind.school_package': 'School package',
 	'payment.amount': '{kind}: {amount}',
 	'payment.paid.title': 'Payment received',
 	'payment.paid.membership': 'Thank you! Your membership in the federation is active.',
 	'payment.paid.donation':
 		'Thank you for supporting the federation! We have sent a receipt to your email.',
 	'payment.paid.event_fee': 'Thank you! Your payment has been received.',
+	'payment.paid.school_package':
+		'Thank you! Your school package will be activated after confirmation.',
 	'payment.checking.title': 'Checking the payment…',
 	'payment.checking.text': 'This usually takes a few seconds. Please keep this page open.',
 	'payment.processing.title': 'The payment is being processed',

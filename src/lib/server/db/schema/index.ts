@@ -18,3 +18,6 @@ export * from './training-progress';
 export * from './volunteer-partners';
 export * from './volunteer-cards';
 export * from './volunteer-requests';
+export * from './school';
+export * from './school-schedule';
+export * from './school-packages';

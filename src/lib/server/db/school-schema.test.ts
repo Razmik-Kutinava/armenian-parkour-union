@@ -119,7 +119,11 @@ describe.skipIf(!url)('school schema (migration 0020)', () => {
 			remaining_sessions: 6,
 			...values
 		});
-	const payment = (tx: postgres.TransactionSql, userId: string, values: Record<string, unknown> = {}) =>
+	const payment = (
+		tx: postgres.TransactionSql,
+		userId: string,
+		values: Record<string, unknown> = {}
+	) =>
 		insert(tx, 'payments', {
 			user_id: userId,
 			kind: 'school_package',
@@ -128,7 +132,11 @@ describe.skipIf(!url)('school schema (migration 0020)', () => {
 			provider: 'manual',
 			...values
 		});
-	const ledger = (tx: postgres.TransactionSql, userId: string, values: Record<string, unknown> = {}) =>
+	const ledger = (
+		tx: postgres.TransactionSql,
+		userId: string,
+		values: Record<string, unknown> = {}
+	) =>
 		insert(tx, 'school_ledger', {
 			user_id: userId,
 			entry_type: 'package_purchase',
@@ -154,7 +162,12 @@ describe.skipIf(!url)('school schema (migration 0020)', () => {
 				sort_order: 0
 			});
 			await expectCode(tx, '23505', () => product(tx, { code: 'package_6' }));
-			await product(tx, { kind: 'single', sessions_count: 1, duration_days: null, amount_minor: 3000 });
+			await product(tx, {
+				kind: 'single',
+				sessions_count: 1,
+				duration_days: null,
+				amount_minor: 3000
+			});
 			await expectCode(tx, '23514', () => product(tx, { sessions_count: 0 }));
 			await expectCode(tx, '23514', () => product(tx, { amount_minor: 0 }));
 			await expectCode(tx, '23514', () => product(tx, { duration_days: 0 }));
@@ -184,7 +197,12 @@ describe.skipIf(!url)('school schema (migration 0020)', () => {
 				duration_minutes: 90
 			});
 			await template(tx, g.id, p.id, trainer.id, { kind: 'open_free', capacity: null });
-			for (const values of [{ weekday: -1 }, { weekday: 7 }, { duration_minutes: 0 }, { capacity: 0 }]) {
+			for (const values of [
+				{ weekday: -1 },
+				{ weekday: 7 },
+				{ duration_minutes: 0 },
+				{ capacity: 0 }
+			]) {
 				await expectCode(tx, '23514', () => template(tx, g.id, p.id, trainer.id, values));
 			}
 
