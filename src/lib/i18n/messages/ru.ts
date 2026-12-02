@@ -38,6 +38,7 @@ import { ruUsers } from './ru-users';
 import { ruShop } from './ru-shop';
 import { ruShopAdmin } from './ru-shop-admin';
 import { ruTrainingAdmin } from './ru-training-admin';
+import { ruSchool } from './ru-school';
 import { ruSchoolAdmin } from './ru-school-admin';
 import { ruVolunteerAdmin } from './ru-volunteer-admin';
 import { ruVolunteerCards } from './ru-volunteer-cards';
@@ -76,6 +77,7 @@ export const ru: Partial<Messages> = {
 	...ruDashboard,
 	...ruShopAdmin,
 	...ruTrainingAdmin,
+	...ruSchool,
 	...ruSchoolAdmin,
 	...ruVolunteerAdmin,
 	...ruVolunteerCards,

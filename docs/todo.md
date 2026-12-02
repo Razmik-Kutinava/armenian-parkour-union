@@ -53,6 +53,6 @@
 ## Фазы
 
 - [x] SPEC
-- [ ] RED
-- [ ] GREEN
+- [x] RED `64d937b`
+- [x] GREEN
 - [ ] REVIEW (этапа / волны — позже)

@@ -5,7 +5,7 @@
 	import Input from '#lib/components/ui/Input.svelte';
 	import Select from '#lib/components/ui/Select.svelte';
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
-	import { pageStatuses } from '#lib/validation/pages.ts';
+	import { schoolStatuses } from '#lib/validation/school-enums.ts';
 
 	type Props = {
 		action?: string;
@@ -31,7 +31,7 @@
 			label={t('pages.status')}
 			name="status"
 			value={values.status ?? 'draft'}
-			options={pageStatuses.map((s) => ({ value: s, label: t(`pages.status.${s}`) }))}
+			options={schoolStatuses.map((s) => ({ value: s, label: t(`pages.status.${s}`) }))}
 			error={shown.status}
 		/>
 		<Input

@@ -6,6 +6,7 @@ import { requireUser } from '#lib/server/auth/guard.ts';
 import { requestPasswordReset } from '#lib/server/auth/password.ts';
 import { db } from '#lib/server/db/index.ts';
 import { getOwnProfile, updateOwnProfile } from '#lib/server/services/cabinet/profile.ts';
+import { syncSchoolAccess } from '#lib/server/services/school/sync-access.ts';
 import { publicUrl } from '#lib/server/storage/r2.ts';
 import {
 	emailChangeSchema,
@@ -61,6 +62,7 @@ export const actions: Actions = {
 				profile: { errors: { guardianName: 'auth.error.required' as const }, values }
 			});
 		}
+		await syncSchoolAccess(db, user.id);
 		return { profile: { saved: true } };
 	},
 

@@ -1,13 +1,13 @@
 import { z } from 'zod';
 import { intField } from './events';
-import { pageStatuses } from './pages';
+import { schoolProductKinds, schoolSlotKinds, schoolStatuses } from './school-enums';
 import { localizedText } from './site-settings';
+
+export { schoolProductKinds, schoolSlotKinds, schoolStatuses } from './school-enums';
 
 /* Admin school forms (docs/10 § 5.1, § 7; todo 11.2). */
 
 const blankToNull = (v: unknown) => (typeof v === 'string' && v.trim() === '' ? null : v);
-export const schoolSlotKinds = ['regular', 'open_free'] as const;
-export const schoolProductKinds = ['single', 'package'] as const;
 
 const timeOfDay = z
 	.string({ error: 'auth.error.required' })
@@ -26,7 +26,7 @@ export const placeFormSchema = z.object({
 			.nullish()
 			.transform((v) => v ?? null)
 	),
-	status: z.enum(pageStatuses, { error: 'pages.error.status' }),
+	status: z.enum(schoolStatuses, { error: 'pages.error.status' }),
 	sortOrder: intField(0, 9999, 'shop.error.sortOrder').default(0)
 });
 export type PlaceValues = z.output<typeof placeFormSchema>;
@@ -49,7 +49,7 @@ export const productFormSchema = z
 				.transform((v) => v ?? null)
 		),
 		amountMinor: intField(1, 10_000_000, 'school.error.price'),
-		status: z.enum(pageStatuses, { error: 'pages.error.status' }),
+		status: z.enum(schoolStatuses, { error: 'pages.error.status' }),
 		sortOrder: intField(0, 9999, 'shop.error.sortOrder').default(0)
 	})
 	.superRefine((v, ctx) => {
@@ -80,7 +80,7 @@ export const groupFormSchema = z.object({
 			.nullish()
 			.transform((v) => v ?? null)
 	),
-	status: z.enum(pageStatuses, { error: 'pages.error.status' })
+	status: z.enum(schoolStatuses, { error: 'pages.error.status' })
 });
 export type GroupValues = z.output<typeof groupFormSchema>;
 
@@ -98,6 +98,6 @@ export const templateFormSchema = z.object({
 			.nullish()
 			.transform((v) => v ?? null)
 	),
-	status: z.enum(pageStatuses, { error: 'pages.error.status' })
+	status: z.enum(schoolStatuses, { error: 'pages.error.status' })
 });
 export type TemplateValues = z.output<typeof templateFormSchema>;

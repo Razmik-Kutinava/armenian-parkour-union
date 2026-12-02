@@ -14,7 +14,8 @@
 - 11.1 GREEN: миграция `0020_school` на `parkour_dev`; схема `schema/school.ts` + `school-schedule.ts` + `school-packages.ts`; откат `scripts/rollback/0020_down.sql`; канон `02` § 13; `payment_kind.school_package` откатом не снимается. Прод — Deploy этапа.
 - Решения: тренер = колонка на группе; продукты `single`|`package`; опекун ≤12 = `school_guardian_confirmations` (не `consents`); один pending|active — partial unique; пробное — unique user; QR без таблицы; `site_settings.school` — seed в 11.2.
 - 11.2 GREEN: право `school.manage` (admin); `/admin/school/{places,products,groups,templates}`; seed `school_products` + `site_settings.school` (`slot_horizon_days: 14`, `qr_ttl_seconds: 60`); группа/шаблон — только с живым `trainer`; разворот слотов идемпотентно при save published-шаблона (`expand-slots`, Ереван).
-- Для 11.3: пробное 30 дней после email; опекун ≤12 через `school_guardian_confirmations`.
+- 11.3 GREEN: `schoolReady` / `ensureSchoolTrial` / `requestSchoolGuardian`+`confirmSchoolGuardian`; хуки `syncSchoolAccess` после verify-email / complete-profile / cabinet profile; страница `/school/guardian-confirm`; TTL токена 7д; порог ≤12; федеральные `consents` не трогали.
+- Для 11.4/11.5: перед покупкой и «приду» вызывать `schoolReady` → только `ok`; пробное уже выдаёт `ensureSchoolTrial` (идемпотентно).
 - Эффект `paid` для `school_package` — задача 11.4 (в `paymentEffects` пока пусто; письма refund через `withRefundLetter` уже на все kind).
 - Членство федерации для школы не требуется; платежи пакетов — `school_package`, в A только перевод + ручное подтверждение (VPOS не ждём).
 - Тренер школы: живой сертификат `trainer` + назначение на группу; UI сканера — кабинет, не админка.

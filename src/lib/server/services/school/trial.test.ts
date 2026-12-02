@@ -45,7 +45,7 @@ describe.skipIf(!testDbUrl)('school: ensureSchoolTrial', () => {
 			});
 			if (typeof sent === 'string') throw new Error(sent);
 			expect(await confirmSchoolGuardian(tx, sent.token, today)).toBe('ok');
-			expect(await ensureSchoolTrial(tx, child.id, today)).toBe('issued');
+			expect(await ensureSchoolTrial(tx, child.id, today)).toBe('exists');
 		});
 	});
 });

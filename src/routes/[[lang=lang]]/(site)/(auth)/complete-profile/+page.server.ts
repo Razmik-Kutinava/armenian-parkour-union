@@ -2,6 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { localizePath } from '#lib/i18n/locales.ts';
 import { completeProfile, profileDraft } from '#lib/server/auth/complete-profile.ts';
 import { db } from '#lib/server/db/index.ts';
+import { syncSchoolAccess } from '#lib/server/services/school/sync-access.ts';
 import { fieldErrors, keepValues } from '#lib/validation/form.ts';
 import { completeProfileSchema } from '#lib/validation/profile.ts';
 import { cabinetPath } from '../guest';
@@ -39,6 +40,7 @@ export const actions: Actions = {
 		if (!parsed.success) return fail(400, { values, errors: fieldErrors(parsed.error) });
 
 		await completeProfile(db, user.id, parsed.data, locals.locale);
+		await syncSchoolAccess(db, user.id);
 		redirect(303, cabinet);
 	}
 };
