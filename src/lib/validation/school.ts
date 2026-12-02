@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { intField } from './events';
+import { intField } from './int-field';
 import { schoolProductKinds, schoolSlotKinds, schoolStatuses } from './school-enums';
 import { localizedText } from './site-settings';
 

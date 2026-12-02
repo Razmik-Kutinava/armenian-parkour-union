@@ -3,6 +3,7 @@ import type { MessageKey } from '#lib/i18n/translate.ts';
 import { richTextSchema } from '#lib/server/rich-text/schema.ts';
 import { CURRENCIES, priceToMinor } from '#lib/money.ts';
 import { disciplines, eventFormStatuses } from './event-enums';
+import { intField } from './int-field';
 import { slugSchema } from './pages';
 import { coverKeySchema, yerevanDateTime, type PostText } from './posts';
 import { requireEnIfAny } from './localized';
@@ -11,6 +12,7 @@ import { localizedText } from './site-settings';
 /* Admin form "Events" (docs/05 section 5; rules — decisions.md 2026-10-08, 2.5 defaults 1–12). */
 
 export * from './event-enums';
+export { intField } from './int-field';
 /** `/events/archive` is a page of its own. */
 const RESERVED_SLUGS = ['archive'];
 
@@ -18,19 +20,6 @@ const optional = <T extends z.ZodType>(schema: T) =>
 	schema.nullish().transform((v) => (v ?? null) as z.output<T> | null);
 
 const text = (max: number) => optional(z.string().trim().max(max, { error: 'auth.error.tooLong' }));
-
-/** Whole number typed in a field, within limits. */
-export const intField = (min: number, max: number, error: MessageKey) =>
-	z
-		.union([
-			z.number(),
-			z
-				.string()
-				.trim()
-				.regex(/^-?\d{1,9}$/, { error })
-		])
-		.transform(Number)
-		.pipe(z.number({ error }).int({ error }).min(min, { error }).max(max, { error }));
 
 const coordinate = (limit: number, error: MessageKey) =>
 	z
