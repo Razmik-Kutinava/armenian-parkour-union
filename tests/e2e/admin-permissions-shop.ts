@@ -6,8 +6,8 @@ export type ShopIds = { productId: string; orderId: string };
 
 export const shopPath = (path: string, ids: ShopIds) =>
 	path
-		.replace('/products/[id]', `/products/${ids.productId}`)
-		.replace('/orders/[id]', `/orders/${ids.orderId}`);
+		.replace('/admin/products/[id]', `/admin/products/${ids.productId}`)
+		.replace('/admin/orders/[id]', `/admin/orders/${ids.orderId}`);
 
 export function shopFixtures(sql: postgres.Sql) {
 	return {

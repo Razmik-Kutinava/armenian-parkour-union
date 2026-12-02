@@ -29,7 +29,7 @@
 		</p>
 	{/if}
 	{#if form?.orderError}
-		<p class="text-red-700" role="alert">{t(form.orderError)}</p>
+		<p class="text-error-fg" role="alert">{t(form.orderError)}</p>
 	{/if}
 
 	{#if data.live}

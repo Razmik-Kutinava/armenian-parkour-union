@@ -36,7 +36,7 @@
 <section class="flex flex-col gap-4">
 	<h2 class="text-xl font-bold text-ink-900">{t('cabinet.school.slotsTitle')}</h2>
 	{#if intentError}
-		<p class="text-red-700" role="alert">{t(intentError)}</p>
+		<p class="text-error-fg" role="alert">{t(intentError)}</p>
 	{/if}
 	{#if !canAct}
 		<p class="text-ink-700">{t('cabinet.school.blocked')}</p>
