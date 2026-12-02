@@ -5,65 +5,54 @@
 
 ## Задача
 
-11.2 — админка школы: места, продукты (+ seed тарифов), группы (тренер только с живым `trainer`), шаблоны слотов, разворот ближайших слотов; `site_settings.school`; право `school.manage`.
+11.3 — школа и возраст: пробное 30 дней после email (+ родитель ≤12); запрет «приду»/покупки до апрува родителя.
 
 ## Файлы (ожидаемо)
 
-- `src/lib/server/auth/permissions.ts` (+ `docs/04-ROLES-PERMISSIONS.md` § 5.1) — `school.manage`: admin
-- `src/lib/server/services/school/` — CRUD мест/продуктов/групп/шаблонов + `expand-slots` (idempotent)
-- `src/routes/admin/school/` — `/places`, `/products`, `/groups`, `/templates` (+ list/new/[id])
-- `src/lib/server/seed/school-products.ts` + `seed/settings.ts` — тарифы + ключ `school`
-- `src/lib/server/admin/nav.ts` + i18n school-admin / audit — меню «Школа»
-- `tests/e2e/admin-access-map.ts` + audit-map — новое право и коды журнала
-- `src/lib/server/cache/admin-groups.ts` — группы кеша для `/admin/school/*`
+- `src/lib/server/services/school/eligibility.ts` (+ test) — возраст ≤12, `schoolReady` / отказ для «приду» и покупки
+- `src/lib/server/services/school/trial.ts` (+ test) — идемпотентная выдача `school_trials` (30 дней)
+- `src/lib/server/services/school/guardian.ts` (+ test) — запрос/подтверждение `school_guardian_confirmations` (token hash)
+- `src/lib/server/services/school/guardian-mail.ts` — письмо опекуну со ссылкой
+- `src/routes/[[lang=lang]]/(site)/school/guardian-confirm/+page.server.ts` (+ svelte) — публичная ссылка из письма
+- хуки вызова `ensureSchoolTrial` / `requestSchoolGuardian`: `verify-email`, `complete-profile` (и при необходимости cabinet profile update)
+- i18n: ключи страницы и `mail.school_guardian.*` (en/ru/hy)
 
 ## Не ломать
 
-- Право `training.*` / раздел «Обучение» (портал курсов) — не смешивать со школой
-- Живой сертификат: назначение тренера на группу без `liveCertificateOf(..., 'trainer')` — отказ
-- Существующие платежи / `payment_kind` / seed ключей `site_settings` (новые ключи — `onConflictDoNothing`)
-- Карты `admin-access-map` / `admin-audit-map`: новый раздел сразу в обе
+- Федеральные согласия `consents` / `03` § 13 для &lt;18 (события, членство) — не смешивать со школьным опекуном
+- Better Auth verify/reset — не ломать `verifyEmail` / `completeProfile` happy-path
+- Unique `school_trials.user_id` и append-only ledger — не трогать
+- Админка школы 11.2 (`school.manage`, CRUD) — без регрессий
 
 ## Проверка
 
-- `npx vitest run src/lib/server/services/school src/lib/server/auth/permissions.test.ts src/lib/server/seed`
+- `npx vitest run src/lib/server/services/school`
 - `npm run check` · `npm run lint`
 
 ## Риск
 
-`high` (новое право `school.manage` + audit + серверные формы админки)
+`high` (данные ≤12 / опекун, токены в письме, гейты покупки и «приду»)
 
 ## Читать
 
-- `10` § 5.1, § 7, § 16 п.2 · `09` этап 11 задача 11.2 · `02` § 13 (places/products/groups/templates/slots + `site_settings.school`) · `04` § 5.1 · `zone-notes` Школа · паттерн: `donation-purposes` / `volunteer/partners`
+- `10` § 4, § 6.1, § 8.1, § 16 п.3 · `09` этап 11 задача 11.3 · `02` § 13 `school_trials` / `school_guardian_confirmations` · `03` § 13 (не ломать федеральное) · `zone-notes` Школа
 
 ## Решения SPEC
 
-1. **Право:** `school.manage` → только `admin` (как `volunteer.manage`); в GREEN вместе с `04` § 5.1.
-2. **Маршруты:** `/admin/school/places|products|groups|templates` — список / new / `[id]`; слоты — результат разворота (просмотр у шаблона или отдельный список без ручного CRUD one-off в A).
-3. **Seed продуктов** (`status: published`):
-
-| code | kind | sessions | duration_days | amount_minor (AMD) |
-|---|---|---|---|---|
-| `single` | single | 1 | null | 3000 |
-| `package_6` | package | 6 | 30 | 15000 |
-| `package_8` | package | 8 | 45 | 20000 |
-| `package_12` | package | 12 | 60 | 25000 |
-
-4. **`site_settings.school`:** `{ slot_horizon_days: 14, open_free_default_capacity: null, qr_ttl_seconds: 60 }` — горизонт из `10` § 7.3; capacity null = без лимита; QR TTL запас под 11.5/11.6.
-5. **Группа:** `trainer_user_id` обязателен; отказ без живого сертификата `trainer` (`liveCertificateOf`); смена тренера — та же проверка.
-6. **Шаблон:** при create/update со `status: published` — вызов разворота; archived/draft — новые слоты не плодить.
-7. **Разворот:** идемпотентно по `(template_id, starts_at)` в сервисе (уникального индекса в БД нет); копирует group/place/trainer/kind/capacity; timezone Ереван для weekday+time → `starts_at`.
-8. **Audit:** `school_place|school_product|school_group|school_slot_template`.create|update (и при необходимости `.expand`).
-9. **Не в 11.2:** покупка пакетов, «приду», QR/сканер, письма, главная, confirm оплаты, миграции.
+1. **Порог школы:** `ageOn(birthDate, today) <= 12` → нужен `school_guardian_confirmations` с `confirmed_at`; с 13 — школьный опекун не нужен. Федеральный `<18` / `consents` не трогаем.
+2. **`schoolReady(db, userId)`** (единый гейт): `ok` | `email_unverified` | `birth_date_missing` | `guardian_required` | `user_blocked`. `ok` обязателен для «приду» и покупки пакета (сервисы 11.4/11.5 вызывают тот же гейт; в 11.3 — тесты на отказ).
+3. **Пробное:** `ensureSchoolTrial` только при `schoolReady === ok` и ещё нет строки; `issued_at = now`, `expires_at = now + 30d`; идемпотентно (unique user). Не выдавать до апрува ≤12.
+4. **Опекун:** данные из профиля (`guardianName` / `guardianEmail`); письмо со ссылкой; токен `randomBytes(32)` base64url, в БД только sha256 hex (как cashier); TTL **7 суток**; повторная отправка — новый ряд + новый токен (старые неподтверждённые просто истекают). Подтверждение — публичный `GET/POST` `/school/guardian-confirm?token=` → `confirmed_at` → `ensureSchoolTrial`.
+5. **Когда слать / выдавать:** после `completeProfile` (и update профиля с birthDate), если email verified и ≤12 без confirm — `requestSchoolGuardian`; если ≥13 и verified — `ensureSchoolTrial`. После `verifyEmail` при известном `userId` (сессия) — то же. Лениво: любой вызов `schoolReady`/`ensure` не шлёт письмо сам.
+6. **Не в 11.3:** UI покупки/«приду»/QR/кабинет школы, списание пробного, письмо после списания, миграции, админка опекунов.
 
 ## Migration Gate
 
-Не нужна (схема 0020 уже на `parkour_dev`).
+Не нужна (таблицы 0020 уже на `parkour_dev`).
 
 ## Фазы
 
 - [x] SPEC
-- [x] RED `e8b8840`
-- [x] GREEN `f7697ae`
+- [ ] RED
+- [ ] GREEN
 - [ ] REVIEW (этапа / волны — позже)
