@@ -40,7 +40,8 @@ export const permissions = {
 	'training.lessons': ['editor', 'admin'],
 	'training.manage': ['admin'],
 	'training.review': ['moderator', 'admin'],
-	'volunteer.manage': ['admin']
+	'volunteer.manage': ['admin'],
+	'school.manage': ['admin']
 } as const satisfies Record<string, readonly UserRole[]>;
 
 export type Permission = keyof typeof permissions;

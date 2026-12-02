@@ -53,7 +53,8 @@ describe('groupsToInvalidate (2.10: admin writes reset the public cache)', () =>
 			'/admin/roles',
 			'/admin/locale',
 			'/admin/videos',
-			'/admin/training/1/lessons'
+			'/admin/training/1/lessons',
+			'/admin/school/places/1'
 		]) {
 			expect(staffWrite(path)).toEqual([]);
 		}

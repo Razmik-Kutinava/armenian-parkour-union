@@ -21,7 +21,12 @@ describe.skipIf(!testDbUrl)('school: groups admin', () => {
 			const place = await createPlace(
 				tx,
 				admin,
-				{ title: { en: 'Hall', hy: 'Hall', ru: 'Зал' }, address: null, status: 'published', sortOrder: 0 },
+				{
+					title: { en: 'Hall', hy: 'Hall', ru: 'Зал' },
+					address: null,
+					status: 'published',
+					sortOrder: 0
+				},
 				null
 			);
 			if (typeof place === 'string') throw new Error(place);

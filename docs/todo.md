@@ -5,86 +5,65 @@
 
 ## Задача
 
-11.1 — схема БД школы: enums, таблицы волны A, `payment_kind = school_package`, откат SQL, перенос в `02`. **go получен; GREEN.**
+11.2 — админка школы: места, продукты (+ seed тарифов), группы (тренер только с живым `trainer`), шаблоны слотов, разворот ближайших слотов; `site_settings.school`; право `school.manage`.
 
 ## Файлы (ожидаемо)
 
-- `src/lib/server/db/schema/enums.ts` — новые enum + `payment_kind` += `school_package`
-- `src/lib/server/db/schema/school.ts` — `training_places`, `school_products`, `school_groups`
-- `src/lib/server/db/schema/school-schedule.ts` — `school_slot_templates`, `school_slots`, `school_attend_intents`
-- `src/lib/server/db/schema/school-packages.ts` — `school_packages`, `school_trials`, `school_ledger`, `school_guardian_confirmations`
-- `src/lib/server/db/schema/index.ts` — export
-- `drizzle/0020_school.sql` + `scripts/rollback/0020_down.sql`
-- `src/lib/server/db/school-schema.test.ts` — RED/GREEN проверки ограничений
-- `docs/02-DATABASE.md` — § enum + § 13 Школа; `docs/10-SCHOOL.md` § 14 — ссылка на `02`
+- `src/lib/server/auth/permissions.ts` (+ `docs/04-ROLES-PERMISSIONS.md` § 5.1) — `school.manage`: admin
+- `src/lib/server/services/school/` — CRUD мест/продуктов/групп/шаблонов + `expand-slots` (idempotent)
+- `src/routes/admin/school/` — `/places`, `/products`, `/groups`, `/templates` (+ list/new/[id])
+- `src/lib/server/seed/school-products.ts` + `seed/settings.ts` — тарифы + ключ `school`
+- `src/lib/server/admin/nav.ts` + i18n school-admin / audit — меню «Школа»
+- `tests/e2e/admin-access-map.ts` + audit-map — новое право и коды журнала
+- `src/lib/server/cache/admin-groups.ts` — группы кеша для `/admin/school/*`
 
 ## Не ломать
 
-- Существующие `payment_kind` / платежи членства, донатов, event_fee
-- Федеральные `consents` (родитель <18 для событий) — параллельно, не смешивать
-- `events` / регистрации — слоты школы отдельные таблицы
-- Append-only чужих журналов (`points_ledger`, `perk_redemptions`, …)
+- Право `training.*` / раздел «Обучение» (портал курсов) — не смешивать со школой
+- Живой сертификат: назначение тренера на группу без `liveCertificateOf(..., 'trainer')` — отказ
+- Существующие платежи / `payment_kind` / seed ключей `site_settings` (новые ключи — `onConflictDoNothing`)
+- Карты `admin-access-map` / `admin-audit-map`: новый раздел сразу в обе
 
 ## Проверка
 
-- `npx vitest run src/lib/server/db/school-schema.test.ts`
+- `npx vitest run src/lib/server/services/school src/lib/server/auth/permissions.test.ts src/lib/server/seed`
 - `npm run check` · `npm run lint`
 
 ## Риск
 
-`high` (миграция + enum платежей + append-only ledger + ПДн опекуна)
+`high` (новое право `school.manage` + audit + серверные формы админки)
 
 ## Читать
 
-- `10` § 2, § 5–10, § 14 · `09` этап 11 задача 11.1 · `02` соглашения + § 4 payments · `zone-notes` Школа
+- `10` § 5.1, § 7, § 16 п.2 · `09` этап 11 задача 11.2 · `02` § 13 (places/products/groups/templates/slots + `site_settings.school`) · `04` § 5.1 · `zone-notes` Школа · паттерн: `donation-purposes` / `volunteer/partners`
 
-## Решения SPEC (зафиксировать в схеме)
+## Решения SPEC
 
-1. **Тренер на группе:** колонка `school_groups.trainer_user_id` (без `school_group_coaches` в A).
-2. **Продукты:** `school_product_kind` = `single` | `package`; число занятий и срок — колонки (каталог правится в админке).
-3. **Родитель ≤12:** отдельная `school_guardian_confirmations` (email-ссылка), не `consents` (другой порог и флоу).
-4. **Платёж:** `payment_kind` += `school_package`; связь только `school_packages.payment_id` → `payments` (колонку в `payments` не добавляем).
-5. **Один pending|active:** partial unique index на `school_packages(user_id)` where status in (`pending`,`active`).
-6. **Пробное:** одно на пользователя (`school_trials.user_id` unique).
-7. **Ledger:** append-only + `forbid_append_only_change`; исправление — `reversal` + `reversal_of_id`.
-8. **Настройки:** ключ `site_settings.school` — в seed/11.2, не в этой миграции.
-9. **QR-токены:** не храним (HMAC/TTL в коде позже) — таблицы нет.
+1. **Право:** `school.manage` → только `admin` (как `volunteer.manage`); в GREEN вместе с `04` § 5.1.
+2. **Маршруты:** `/admin/school/places|products|groups|templates` — список / new / `[id]`; слоты — результат разворота (просмотр у шаблона или отдельный список без ручного CRUD one-off в A).
+3. **Seed продуктов** (`status: published`):
+
+| code | kind | sessions | duration_days | amount_minor (AMD) |
+|---|---|---|---|---|
+| `single` | single | 1 | null | 3000 |
+| `package_6` | package | 6 | 30 | 15000 |
+| `package_8` | package | 8 | 45 | 20000 |
+| `package_12` | package | 12 | 60 | 25000 |
+
+4. **`site_settings.school`:** `{ slot_horizon_days: 14, open_free_default_capacity: null, qr_ttl_seconds: 60 }` — горизонт из `10` § 7.3; capacity null = без лимита; QR TTL запас под 11.5/11.6.
+5. **Группа:** `trainer_user_id` обязателен; отказ без живого сертификата `trainer` (`liveCertificateOf`); смена тренера — та же проверка.
+6. **Шаблон:** при create/update со `status: published` — вызов разворота; archived/draft — новые слоты не плодить.
+7. **Разворот:** идемпотентно по `(template_id, starts_at)` в сервисе (уникального индекса в БД нет); копирует group/place/trainer/kind/capacity; timezone Ереван для weekday+time → `starts_at`.
+8. **Audit:** `school_place|school_product|school_group|school_slot_template`.create|update (и при необходимости `.expand`).
+9. **Не в 11.2:** покупка пакетов, «приду», QR/сканер, письма, главная, confirm оплаты, миграции.
 
 ## Migration Gate
 
-**Миграция:** `drizzle/0020_school.sql`
-
-**Добавить enums:**
-- `school_product_kind`: `single`, `package`
-- `school_package_status`: `pending`, `active`, `exhausted`, `expired`, `cancelled`
-- `school_slot_kind`: `regular`, `open_free`
-- `school_ledger_type`: `package_purchase`, `payment_confirmed`, `package_cancelled`, `session_scan`, `session_manual`, `session_return`, `package_burn`, `trial_issued`, `trial_consumed`, `open_free_attend`, `attend_repeat`, `reversal`
-
-**ALTER:** `payment_kind` ADD VALUE `school_package` (откатом значение **не** удаляется — как у `points_reason` в 0018).
-
-**Таблицы (кратко):**
-| Таблица | Суть |
-|---|---|
-| `training_places` | title jsonb, address text, status content_status, sort_order |
-| `school_products` | code unique, kind, title, sessions_count, duration_days null, amount_minor, currency, status, sort_order |
-| `school_groups` | title, trainer_user_id, default_place_id null, status |
-| `school_slot_templates` | group_id, place_id, trainer_user_id, weekday 0–6, start_time, duration_minutes, kind, capacity null, status |
-| `school_slots` | template_id null, group/place/trainer, starts_at/ends_at, kind, capacity null, cancelled_at, rescheduled_from_id |
-| `school_attend_intents` | user_id, slot_id, cancelled_at; unique live (user, slot) |
-| `school_packages` | user, product_id, snapshot полей продукта, status, remaining, starts/ends, payment_id; partial unique pending\|active |
-| `school_trials` | user unique, issued/expires/consumed_at, consumed_slot_id |
-| `school_ledger` | user, type, delta_sessions, package/trial/slot/payment refs, comment, reversal_of_id, created_by; append-only |
-| `school_guardian_confirmations` | user, guardian_name/email, token_hash unique, expires, confirmed_at |
-
-**Откат:** `scripts/rollback/0020_down.sql` — DROP TABLES (ledger→…→places) + DROP новых TYPE; `school_package` в `payment_kind` остаётся. Только по «go» владельца после того, как код таблицы не читает.
-
-**Деструктивного:** нет (только CREATE / ADD VALUE).
-
-**Применение после «go»:** `npm run db:migrate` на `parkour_dev` (прод — с деплоем этапа).
+Не нужна (схема 0020 уже на `parkour_dev`).
 
 ## Фазы
 
 - [x] SPEC
-- [x] RED `fb364e5`
-- [x] GREEN `3962de5`
+- [x] RED `e8b8840`
+- [x] GREEN
 - [ ] REVIEW (этапа / волны — позже)

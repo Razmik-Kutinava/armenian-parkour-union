@@ -112,7 +112,19 @@ export const ADMIN_READS = {
 	'/admin/volunteer/requests/new': 'volunteer.manage',
 	'/admin/volunteer/requests/[id]': 'volunteer.manage',
 	'/admin/volunteer/reports': 'volunteer.manage',
-	'/admin/volunteer/reports/[id]': 'volunteer.manage'
+	'/admin/volunteer/reports/[id]': 'volunteer.manage',
+	'/admin/school/places': 'school.manage',
+	'/admin/school/places/new': 'school.manage',
+	'/admin/school/places/[id]': 'school.manage',
+	'/admin/school/products': 'school.manage',
+	'/admin/school/products/new': 'school.manage',
+	'/admin/school/products/[id]': 'school.manage',
+	'/admin/school/groups': 'school.manage',
+	'/admin/school/groups/new': 'school.manage',
+	'/admin/school/groups/[id]': 'school.manage',
+	'/admin/school/templates': 'school.manage',
+	'/admin/school/templates/new': 'school.manage',
+	'/admin/school/templates/[id]': 'school.manage'
 } as const satisfies Record<string, Access>;
 
 export const ADMIN_WRITES = {
@@ -248,5 +260,13 @@ export const ADMIN_WRITES = {
 	'/admin/volunteer/requests/[id]?/mark': 'volunteer.manage',
 	'/admin/volunteer/reports/[id]?/approve': 'volunteer.manage',
 	'/admin/volunteer/reports/[id]?/reject': 'volunteer.manage',
+	'/admin/school/places/new?/default': 'school.manage',
+	'/admin/school/places/[id]?/update': 'school.manage',
+	'/admin/school/products/new?/default': 'school.manage',
+	'/admin/school/products/[id]?/update': 'school.manage',
+	'/admin/school/groups/new?/default': 'school.manage',
+	'/admin/school/groups/[id]?/update': 'school.manage',
+	'/admin/school/templates/new?/default': 'school.manage',
+	'/admin/school/templates/[id]?/update': 'school.manage',
 	'POST /admin/locale': 'staff'
 } as const satisfies Record<AdminAction | NotAuditedAction, Access>;

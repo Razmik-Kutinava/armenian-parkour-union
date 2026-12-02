@@ -133,7 +133,15 @@ export const ADMIN_AUDIT = {
 	'/admin/volunteer/requests/[id]?/finish': ['volunteer_request.finish'],
 	'/admin/volunteer/requests/[id]?/mark': ['volunteer_invitation.mark'],
 	'/admin/volunteer/reports/[id]?/approve': ['volunteer_report.approve'],
-	'/admin/volunteer/reports/[id]?/reject': ['volunteer_report.reject']
+	'/admin/volunteer/reports/[id]?/reject': ['volunteer_report.reject'],
+	'/admin/school/places/new?/default': ['school_place.create'],
+	'/admin/school/places/[id]?/update': ['school_place.update'],
+	'/admin/school/products/new?/default': ['school_product.create'],
+	'/admin/school/products/[id]?/update': ['school_product.update'],
+	'/admin/school/groups/new?/default': ['school_group.create'],
+	'/admin/school/groups/[id]?/update': ['school_group.update'],
+	'/admin/school/templates/new?/default': ['school_slot_template.create'],
+	'/admin/school/templates/[id]?/update': ['school_slot_template.update']
 } as const;
 
 export type AdminAction = keyof typeof ADMIN_AUDIT;

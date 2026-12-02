@@ -5,6 +5,7 @@ import { ADMIN_READS, ADMIN_WRITES } from './admin-access-map';
 import { certificateFixtures, stageSixPath } from './admin-permissions-certs';
 import { shopFixtures, shopPath, type ShopIds } from './admin-permissions-shop';
 import { trainingFixtures, trainingPath, type TrainingIds } from './admin-permissions-training';
+import { schoolFixtures, schoolPath, type SchoolIds } from './admin-permissions-school';
 import { volunteerFixtures, volunteerPath, type VolunteerIds } from './admin-permissions-volunteer';
 import {
 	expectedStatus,
@@ -50,6 +51,7 @@ const { insertCertificate, certificateRows } = certificateFixtures(sql);
 const { insertShop, shopRows } = shopFixtures(sql);
 const { insertTraining, trainingRows } = trainingFixtures(sql);
 const { insertVolunteer, volunteerRows } = volunteerFixtures(sql);
+const { insertSchool, schoolRows } = schoolFixtures(sql);
 
 /* Pending: approve and reject could really run on it. */
 const insertConsent = async (userId: string) =>
@@ -65,10 +67,14 @@ const consentRow = async (id: string) =>
 type Extra = Parameters<typeof stageSixPath>[1] &
 	ShopIds &
 	TrainingIds &
-	VolunteerIds & { consentId: string };
+	VolunteerIds &
+	SchoolIds & { consentId: string };
 const pathOf = (key: string, ids: Parameters<typeof toPath>[1], extra: Extra) =>
-	volunteerPath(
-		trainingPath(shopPath(stageSixPath(toPath(key, ids), extra), extra), extra),
+	schoolPath(
+		volunteerPath(
+			trainingPath(shopPath(stageSixPath(toPath(key, ids), extra), extra), extra),
+			extra
+		),
 		extra
 	).replace('/consents/[id]', `/consents/${extra.consentId}`);
 
@@ -107,9 +113,11 @@ for (const role of ['member', 'editor', 'moderator'] as const) {
 			...(await insertCertificate(target)),
 			...(await insertShop(target)),
 			...(await insertTraining()),
-			...(await insertVolunteer())
+			...(await insertVolunteer()),
+			...(await insertSchool())
 		};
 		const volunteerBefore = await volunteerRows(extra);
+		const schoolBefore = await schoolRows(extra);
 		const certificatesBefore = await certificateRows(target);
 		const shopBefore = await shopRows(extra);
 		const trainingBefore = await trainingRows(extra);
@@ -145,8 +153,9 @@ for (const role of ['member', 'editor', 'moderator'] as const) {
 		expect(await shopRows(extra)).toEqual(shopBefore);
 		expect(await trainingRows(extra)).toEqual(trainingBefore);
 		expect(await volunteerRows(extra)).toEqual(volunteerBefore);
+		expect(await schoolRows(extra)).toEqual(schoolBefore);
 		expect(
-			await sql`select 1 from audit_log where entity_id in (${target}, ${ids.mediaId}, ${ids.pageId}, ${ids.postId}, ${ids.eventId}, ${ids.heroId}, ${ids.paymentId}, ${ids.purposeId}, ${ids.ruleId}, ${ids.examId}, ${extra.certificateId}, ${extra.staffId}, ${extra.productId}, ${extra.orderId})`
+			await sql`select 1 from audit_log where entity_id in (${target}, ${ids.mediaId}, ${ids.pageId}, ${ids.postId}, ${ids.eventId}, ${ids.heroId}, ${ids.paymentId}, ${ids.purposeId}, ${ids.ruleId}, ${ids.examId}, ${extra.certificateId}, ${extra.staffId}, ${extra.productId}, ${extra.orderId}, ${extra.schoolPlaceId}, ${extra.schoolProductId}, ${extra.schoolGroupId}, ${extra.schoolTemplateId})`
 		).toHaveLength(0);
 		/* Thresholds are a shared key that admin-audit.spec.ts changes in parallel: check the author. */
 		expect(
@@ -201,7 +210,8 @@ test('admin opens every admin page; audit pages take no writes and the entry sta
 		...(await insertCertificate(target)),
 		...(await insertShop(target)),
 		...(await insertTraining()),
-		...(await insertVolunteer())
+		...(await insertVolunteer()),
+		...(await insertSchool())
 	};
 	for (const key of Object.keys(ADMIN_READS)) {
 		const res = await page.request.get(pathOf(key, ids, extra), { maxRedirects: 0 });

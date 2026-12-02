@@ -32,6 +32,8 @@ const BY_SECTION: Record<string, CacheGroup[]> = {
 	training: [],
 	/* the check page, the card PDF and the cabinet are not cached (10.2) */
 	volunteer: [],
+	/* school catalogue/slots are not on the public cache path yet (11.2) */
+	school: [],
 	media: ALL_GROUPS,
 	audit: [],
 	roles: [],

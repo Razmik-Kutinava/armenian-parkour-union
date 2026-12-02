@@ -1,6 +1,7 @@
 import type { LucideIcon } from '@lucide/svelte';
 import Award from '@lucide/svelte/icons/award';
 import BookUser from '@lucide/svelte/icons/book-user';
+import CalendarClock from '@lucide/svelte/icons/calendar-clock';
 import CalendarDays from '@lucide/svelte/icons/calendar-days';
 import Camera from '@lucide/svelte/icons/camera';
 import Clapperboard from '@lucide/svelte/icons/clapperboard';
@@ -19,6 +20,7 @@ import Image from '@lucide/svelte/icons/image';
 import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 import ListChecks from '@lucide/svelte/icons/list-checks';
 import ListTodo from '@lucide/svelte/icons/list-todo';
+import MapPin from '@lucide/svelte/icons/map-pin';
 import Megaphone from '@lucide/svelte/icons/megaphone';
 import Newspaper from '@lucide/svelte/icons/newspaper';
 import Package from '@lucide/svelte/icons/package';
@@ -61,6 +63,10 @@ export const navIcons: Record<AdminIcon, LucideIcon> = {
 	volunteerRequests: Megaphone,
 	volunteerReports: Camera,
 	volunteerRedemptions: Ticket,
+	schoolPlaces: MapPin,
+	schoolProducts: Package,
+	schoolGroups: Users,
+	schoolTemplates: CalendarClock,
 	settings: Settings,
 	audit: ScrollText,
 	roles: ShieldCheck

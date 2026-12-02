@@ -31,6 +31,10 @@ export type AdminIcon =
 	| 'volunteerRequests'
 	| 'volunteerReports'
 	| 'volunteerRedemptions'
+	| 'schoolPlaces'
+	| 'schoolProducts'
+	| 'schoolGroups'
+	| 'schoolTemplates'
 	| 'settings'
 	| 'audit'
 	| 'roles';
@@ -105,6 +109,15 @@ const sections: [MessageKey, Section[]][] = [
 			section('volunteerRequests', 'volunteer/requests', 'volunteer.manage'),
 			section('volunteerReports', 'volunteer/reports', 'volunteer.manage'),
 			section('volunteerRedemptions', 'volunteer/redemptions', 'volunteer.manage')
+		]
+	],
+	[
+		'admin.group.school',
+		[
+			section('schoolPlaces', 'school/places', 'school.manage'),
+			section('schoolProducts', 'school/products', 'school.manage'),
+			section('schoolGroups', 'school/groups', 'school.manage'),
+			section('schoolTemplates', 'school/templates', 'school.manage')
 		]
 	],
 	[

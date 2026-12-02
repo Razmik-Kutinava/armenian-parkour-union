@@ -38,6 +38,7 @@ import { enShop } from './en-shop';
 import { enShopAdmin } from './en-shop-admin';
 import { enTrainingAdmin } from './en-training-admin';
 import { enVideosAdmin } from './en-videos-admin';
+import { enSchoolAdmin } from './en-school-admin';
 import { enVolunteerAdmin } from './en-volunteer-admin';
 import { enVolunteerCards } from './en-volunteer-cards';
 import { enVolunteerCashier } from './en-volunteer-cashier';
@@ -75,6 +76,7 @@ export const en = {
 	...enDashboard,
 	...enShopAdmin,
 	...enTrainingAdmin,
+	...enSchoolAdmin,
 	...enVolunteerAdmin,
 	...enVolunteerCards,
 	...enVolunteerCashier,

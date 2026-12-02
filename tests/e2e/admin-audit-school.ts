@@ -1,0 +1,125 @@
+import type postgres from 'postgres';
+import type { AdminAction } from './admin-audit-map';
+
+type SchoolAction = Extract<AdminAction, `/admin/school${string}`>;
+type Post = (path: string, form?: Record<string, string>) => Promise<void>;
+
+/** School place/product/group/template actions for admin-audit.spec.ts. */
+export function schoolActions(
+	sql: postgres.Sql,
+	post: Post,
+	postRedirect: Post
+): Record<SchoolAction, () => Promise<void>> {
+	const tag = () => crypto.randomUUID().slice(0, 8);
+	const placeTitle = `E2e audit place ${tag()}`;
+	const productCode = `e2e_p_${tag().replace(/-/g, '').slice(0, 8)}`;
+	const groupTitle = `E2e audit group ${tag()}`;
+	const placeId = async () =>
+		(await sql`select id from training_places where title->>'en' = ${placeTitle}`)[0].id as string;
+	const productId = async () =>
+		(await sql`select id from school_products where code = ${productCode}`)[0].id as string;
+	const groupId = async () =>
+		(await sql`select id from school_groups where title->>'en' = ${groupTitle}`)[0].id as string;
+
+	const trainer = async () => {
+		const [user] = await sql`
+			insert into users (email, name, first_name, last_name, birth_date, email_verified)
+			values (${`e2e-audit-trainer-${crypto.randomUUID()}@example.com`}, 'Audit Trainer', 'Audit',
+				'Trainer', '1990-01-01', true)
+			returning id`;
+		await sql`
+			insert into certificates (user_id, kind, number, public_token, issued_at, expires_at, issued_by)
+			values (${user.id}, 'trainer', ${`E2E-T-${crypto.randomUUID()}`}, ${crypto.randomUUID()},
+				now(), now() + interval '300 days', ${user.id})`;
+		return user.id as string;
+	};
+
+	let trainerId: string | undefined;
+	const trainerOnce = async () => (trainerId ??= await trainer());
+
+	const placeForm = {
+		'title.en': placeTitle,
+		status: 'draft',
+		sortOrder: '0'
+	};
+	const productForm = {
+		code: productCode,
+		kind: 'single',
+		'title.en': 'Audit product',
+		sessionsCount: '1',
+		amountMinor: '3000',
+		status: 'draft',
+		sortOrder: '0'
+	};
+
+	return {
+		'/admin/school/places/new?/default': () => postRedirect('/admin/school/places/new', placeForm),
+		'/admin/school/places/[id]?/update': async () =>
+			post(`/admin/school/places/${await placeId()}?/update`, {
+				...placeForm,
+				address: 'Audit street'
+			}),
+		'/admin/school/products/new?/default': () =>
+			postRedirect('/admin/school/products/new', productForm),
+		'/admin/school/products/[id]?/update': async () =>
+			post(`/admin/school/products/${await productId()}?/update`, {
+				...productForm,
+				'title.en': 'Audit product updated'
+			}),
+		'/admin/school/groups/new?/default': async () =>
+			postRedirect('/admin/school/groups/new', {
+				'title.en': groupTitle,
+				trainerUserId: await trainerOnce(),
+				status: 'draft'
+			}),
+		'/admin/school/groups/[id]?/update': async () =>
+			post(`/admin/school/groups/${await groupId()}?/update`, {
+				'title.en': groupTitle,
+				trainerUserId: await trainerOnce(),
+				status: 'draft'
+			}),
+		'/admin/school/templates/new?/default': async () => {
+			const tid = await trainerOnce();
+			const [place] = await sql`
+				insert into training_places (title, status)
+				values (${sql.json({ en: `E2e tpl place ${tag()}` })}, 'draft') returning id`;
+			const [group] = await sql`
+				insert into school_groups (title, trainer_user_id, status)
+				values (${sql.json({ en: `E2e tpl group ${tag()}` })}, ${tid}, 'draft') returning id`;
+			await postRedirect('/admin/school/templates/new', {
+				groupId: group.id,
+				placeId: place.id,
+				trainerUserId: tid,
+				weekday: '1',
+				startTime: '18:00',
+				durationMinutes: '60',
+				kind: 'regular',
+				status: 'draft'
+			});
+		},
+		'/admin/school/templates/[id]?/update': async () => {
+			const tid = await trainerOnce();
+			const [place] = await sql`
+				insert into training_places (title, status)
+				values (${sql.json({ en: `E2e tpl2 place ${tag()}` })}, 'draft') returning id`;
+			const [group] = await sql`
+				insert into school_groups (title, trainer_user_id, status)
+				values (${sql.json({ en: `E2e tpl2 group ${tag()}` })}, ${tid}, 'draft') returning id`;
+			const [tpl] = await sql`
+				insert into school_slot_templates
+					(group_id, place_id, trainer_user_id, weekday, start_time, duration_minutes, kind, status)
+				values (${group.id}, ${place.id}, ${tid}, 2, '17:00', 60, 'regular', 'draft')
+				returning id`;
+			await post(`/admin/school/templates/${tpl.id}?/update`, {
+				groupId: group.id,
+				placeId: place.id,
+				trainerUserId: tid,
+				weekday: '2',
+				startTime: '17:30',
+				durationMinutes: '60',
+				kind: 'regular',
+				status: 'draft'
+			});
+		}
+	};
+}

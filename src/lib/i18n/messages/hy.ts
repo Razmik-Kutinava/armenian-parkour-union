@@ -38,6 +38,7 @@ import { hyUsers } from './hy-users';
 import { hyShop } from './hy-shop';
 import { hyShopAdmin } from './hy-shop-admin';
 import { hyTrainingAdmin } from './hy-training-admin';
+import { hySchoolAdmin } from './hy-school-admin';
 import { hyVolunteerAdmin } from './hy-volunteer-admin';
 import { hyVolunteerCards } from './hy-volunteer-cards';
 import { hyVolunteerCashier } from './hy-volunteer-cashier';
@@ -75,6 +76,7 @@ export const hy: Partial<Messages> = {
 	...hyDashboard,
 	...hyShopAdmin,
 	...hyTrainingAdmin,
+	...hySchoolAdmin,
 	...hyVolunteerAdmin,
 	...hyVolunteerCards,
 	...hyVolunteerCashier,
