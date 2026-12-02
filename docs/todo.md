@@ -86,5 +86,5 @@
 
 - [x] SPEC
 - [x] RED `fb364e5`
-- [x] GREEN
+- [x] GREEN `3962de5`
 - [ ] REVIEW (этапа / волны — позже)
