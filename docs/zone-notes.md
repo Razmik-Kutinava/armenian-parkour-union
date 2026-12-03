@@ -24,7 +24,7 @@
 - Журнал операций школы — отдельный append-only ledger; `audit_log` — права и опасные действия админа.
 - Главная (A): блок школы + тарифы сверху; фестивальный hero снять; прочие тексты фестиваля не трогать.
 - 11.8 GREEN: `/` — `HomeSchool` + `listHomeSchoolProducts` сверху, затем `HeroSlider` и секции `06` § 4.1; `FestAnnouncement` с главной убран (ассеты/`*-fest` не трогали); SEO `/` — `home.school.*`, без fest OG.
-- 11.9 GREEN: зонные тесты — `assertCoachSlot`/`isSchoolCoach` (истёкший серт, без published-группы); check-in `forbidden` без серта/чужой слот; trial/«приду»/order без `memberships`; `school_ledger` UPDATE/DELETE → append-only (`zone-rights.test.ts`). Прод-код прав не меняли.
+- 11.9 GREEN: зонные тесты — `assertCoachSlot`/`isSchoolCoach` (истёкший серт, без published-группы); check-in `forbidden` без серта/чужой слот; trial/«приду»/order без `memberships`; `school_ledger` UPDATE/DELETE → append-only (`zone-rights.test.ts`). Прод-код прав не меняли. e2e `home`/`i18n`/`csp` — школа вместо fest-hero.
 - Не смешивать с событием федерации (`events`) без явной задачи: слоты школы — свои таблицы.
 
 ## Волонтёрство (этап 10)
