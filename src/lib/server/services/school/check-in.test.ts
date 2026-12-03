@@ -170,7 +170,14 @@ describe.skipIf(!testDbUrl)('school: check-in', () => {
 				})
 			).toEqual({ ok: false, reason: 'forbidden' });
 			expect(
-				await checkInManual(tx, { id: noCert.id, role: 'member' }, orphan.id, p.id, 'qr_failed', now)
+				await checkInManual(
+					tx,
+					{ id: noCert.id, role: 'member' },
+					orphan.id,
+					p.id,
+					'qr_failed',
+					now
+				)
 			).toEqual({ ok: false, reason: 'forbidden' });
 
 			const other = await coach(tx);

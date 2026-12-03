@@ -54,6 +54,6 @@
 ## Фазы
 
 - [x] SPEC
-- [x] RED
-- [ ] GREEN
+- [x] RED `192513f`
+- [x] GREEN
 - [ ] REVIEW (этапа / волны — позже)

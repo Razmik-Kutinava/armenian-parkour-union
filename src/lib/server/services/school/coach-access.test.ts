@@ -23,7 +23,11 @@ async function liveTrainer(tx: Tx) {
 	return user;
 }
 
-async function makeSlot(tx: Tx, trainerId: string, groupStatus: 'published' | 'draft' = 'published') {
+async function makeSlot(
+	tx: Tx,
+	trainerId: string,
+	groupStatus: 'published' | 'draft' = 'published'
+) {
 	const [place] = await tx
 		.insert(trainingPlaces)
 		.values({ title: { en: 'Hall' }, status: 'published' })

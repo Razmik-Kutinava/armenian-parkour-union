@@ -116,18 +116,46 @@ describe.skipIf(!testDbUrl)('school: zone rights', () => {
 				.returning();
 
 			const updateErr = await tx
-				.execute(sql`update school_ledger set delta_sessions = 1 where id = ${entry.id}`)
+				.transaction(async (sp) => {
+					await sp.execute(sql`update school_ledger set delta_sessions = 1 where id = ${entry.id}`);
+				})
 				.then(() => null)
-				.catch((e: unknown) => e as { code?: string; message?: string });
-			expect(updateErr?.code).toBe('23001');
-			expect(updateErr?.message ?? '').toContain('append-only');
+				.catch((e: unknown) => e);
+			expect(pgCode(updateErr)).toBe('23001');
+			expect(pgMessages(updateErr).some((m) => m.includes('append-only'))).toBe(true);
 
 			const deleteErr = await tx
-				.execute(sql`delete from school_ledger where id = ${entry.id}`)
+				.transaction(async (sp) => {
+					await sp.execute(sql`delete from school_ledger where id = ${entry.id}`);
+				})
 				.then(() => null)
-				.catch((e: unknown) => e as { code?: string; message?: string });
-			expect(deleteErr?.code).toBe('23001');
-			expect(deleteErr?.message ?? '').toContain('append-only');
+				.catch((e: unknown) => e);
+			expect(pgCode(deleteErr)).toBe('23001');
+			expect(pgMessages(deleteErr).some((m) => m.includes('append-only'))).toBe(true);
 		});
 	});
 });
+
+function pgChain(err: unknown): unknown[] {
+	const out: unknown[] = [];
+	let cur: unknown = err;
+	for (let i = 0; i < 4 && cur; i++) {
+		out.push(cur);
+		cur = (cur as { cause?: unknown }).cause;
+	}
+	return out;
+}
+
+function pgCode(err: unknown) {
+	for (const x of pgChain(err)) {
+		const code = (x as { code?: string }).code;
+		if (code) return code;
+	}
+	return undefined;
+}
+
+function pgMessages(err: unknown) {
+	return pgChain(err)
+		.map((x) => (x as { message?: string }).message)
+		.filter((m): m is string => Boolean(m));
+}
