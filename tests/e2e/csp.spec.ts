@@ -32,7 +32,7 @@ test('pages and redirects carry security headers', async ({ request }) => {
 	}
 });
 
-test('public pages hydrate and play video without CSP violations', async ({ page }) => {
+test('public pages hydrate without CSP violations', async ({ page }) => {
 	const found = violations(page);
 	for (const path of ['/', '/events', '/news', '/login', '/hy', '/ru/donate']) {
 		await page.goto(path);
@@ -40,11 +40,7 @@ test('public pages hydrate and play video without CSP violations', async ({ page
 	}
 	await page.goto('/');
 	await hydrated(page);
-	const video = page
-		.locator('section')
-		.filter({ has: page.getByRole('heading', { name: 'What is parkour' }) })
-		.last();
-	await video.getByRole('button', { name: 'Play video' }).click();
-	await expect(video.locator('iframe')).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1, name: 'Parkour school' })).toBeVisible();
+	/* YouTube embed click is covered in hero.spec when a video slide is active. */
 	expect(found).toEqual([]);
 });

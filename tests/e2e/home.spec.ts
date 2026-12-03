@@ -6,46 +6,28 @@ if (!process.env.DATABASE_URL && existsSync('.env')) process.loadEnvFile('.env')
 const sql = postgres(process.env.DATABASE_URL ?? '', { max: 1, onnotice: () => {} });
 test.afterAll(() => sql.end());
 
-test('home page announces the festival as planned', async ({ page }) => {
+test('home page leads with the school block', async ({ page }) => {
 	await page.goto('/');
-	/* Under the hero (decisions.md 2026-10-17): the page heading is the hero's. */
+	await expect(page.getByRole('heading', { level: 1, name: 'Parkour school' })).toBeVisible();
 	await expect(
-		page.getByRole('heading', { level: 2, name: 'Yerevan Parkour Fest 2027' })
+		page.getByText('Regular classes in Yerevan: packages, single sessions and a free trial', {
+			exact: false
+		})
 	).toBeVisible();
-	await expect(page.getByText('Yerevan · 14–17 June 2027')).toBeVisible();
-	await expect(page.getByText('Planned dates')).toBeVisible();
-	await expect(page.getByAltText('Yerevan Parkour Fest 2027 poster')).toHaveAttribute(
-		'src',
-		/poster-en\.[\w-]+\.webp$/
+	await expect(page.getByRole('link', { name: 'Go to school cabinet' })).toHaveAttribute(
+		'href',
+		'/cabinet/school'
 	);
-	await expect(page.getByRole('link', { name: 'info@parkour.am' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Yerevan Parkour Fest 2027' })).toHaveCount(0);
 });
 
-test('parkour video loads the player only on click', async ({ page }) => {
-	await page.goto('/');
-	/* A hero video block (hero.spec.ts) has the same button: only this section. */
-	const video = page
-		.locator('section')
-		.filter({ has: page.getByRole('heading', { name: 'What is parkour' }) })
-		.last();
-	await expect(video.getByRole('heading', { name: 'What is parkour' })).toBeVisible();
-	await expect(video.locator('iframe')).toHaveCount(0);
-	await video.getByRole('button', { name: 'Play video' }).click();
-	await expect(video.locator('iframe')).toHaveAttribute(
-		'src',
-		/^https:\/\/www\.youtube-nocookie\.com\/embed\/kMpYHcuipuY/
-	);
-	await page.goto('/ru');
-	await expect(page.getByRole('heading', { name: 'Что такое паркур' })).toBeVisible();
-});
-
-test('festival announcement is translated', async ({ page }) => {
+test('school block is translated', async ({ page }) => {
 	await page.goto('/hy');
-	await expect(page.getByText('Երևան · 2027 թ. հունիսի 14–17')).toBeVisible();
-	await expect(page.locator('img[src*="poster-hy."]')).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1, name: 'Պարկուրի դպրոց' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Դպրոցի կաբինետ' })).toBeVisible();
 	await page.goto('/ru');
-	await expect(page.getByText('Ереван · 14–17 июня 2027')).toBeVisible();
-	await expect(page.locator('img[src*="fest-2027-poster."]')).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1, name: 'Школа паркура' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'В кабинет школы' })).toBeVisible();
 });
 
 test('home page sections in the order of docs/06 section 4.1', async ({ page }) => {
@@ -63,6 +45,7 @@ test('home page sections in the order of docs/06 section 4.1', async ({ page }) 
 
 	await page.goto('/');
 	const main = page.getByRole('main');
+	await expect(main.getByRole('heading', { level: 1, name: 'Parkour school' })).toBeVisible();
 	await expect(main.getByRole('region', { name: 'Featured' })).toBeVisible();
 	await expect(main.getByRole('link', { name: `E2e home event ${tag}` })).toHaveAttribute(
 		'href',

@@ -55,5 +55,5 @@
 
 - [x] SPEC
 - [x] RED `192513f`
-- [x] GREEN
+- [x] GREEN `f1229df`
 - [ ] REVIEW (этапа / волны — позже)
