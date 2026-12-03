@@ -2,6 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { LimitDb } from '../../auth/rate-limit';
 import { session } from '../../db/schema/auth';
+import { schoolTrials } from '../../db/schema/school-packages';
 import { auditLog } from '../../db/schema/service';
 import { users } from '../../db/schema/users';
 import { insertUser, onlyAdmin, testDb, testDbUrl } from '../../db/test-db';
@@ -135,6 +136,19 @@ describe.skipIf(!testDbUrl)('account actions (docs/04 section 6)', () => {
 			expect((await userRow(tx, target.id)).emailVerified).toBe(true);
 			expect(await confirmEmail(tx, actor, target.id, IP)).toBe('ok');
 			expect(await auditOf(tx, target.id, 'user.email_confirm')).toHaveLength(1);
+		});
+	});
+
+	it('manual email confirmation issues a school trial for 13+', async () => {
+		await inRollback(async (tx) => {
+			const actor = await admin(tx);
+			const target = await insertUser(tx, { birthDate: '2005-06-15' });
+			expect(await confirmEmail(tx, actor, target.id, IP)).toBe('ok');
+			const [trial] = await tx
+				.select()
+				.from(schoolTrials)
+				.where(eq(schoolTrials.userId, target.id));
+			expect(trial).toBeTruthy();
 		});
 	});
 });

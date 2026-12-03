@@ -5,6 +5,7 @@ import type { UserRole } from '../../auth/session';
 import { session } from '../../db/schema/auth';
 import { users } from '../../db/schema/users';
 import { writeAudit } from '../audit';
+import { syncSchoolAccess } from '../school/sync-access';
 import { lockActiveAdmins, lockTarget, type Actor } from './target';
 
 export type AccountResult = 'ok' | 'not_found' | AccountRuleError;
@@ -82,10 +83,10 @@ export async function confirmEmail(
 	ip: string | null
 ): Promise<AccountResult> {
 	if (actor.role !== 'admin') return 'not_admin';
-	return db.transaction(async (tx) => {
+	const result = await db.transaction(async (tx) => {
 		const target = await lockTarget(tx, targetId);
-		if (!target) return 'not_found';
-		if (target.emailVerified) return 'ok';
+		if (!target) return 'not_found' as const;
+		if (target.emailVerified) return 'already' as const;
 		await tx.update(users).set({ emailVerified: true }).where(eq(users.id, target.id));
 		await writeAudit(tx, {
 			actorId: actor.id,
@@ -96,6 +97,10 @@ export async function confirmEmail(
 			after: { emailVerified: true },
 			ip
 		});
-		return 'ok';
+		return 'confirmed' as const;
 	});
+	if (result === 'not_found') return 'not_found';
+	/* Same hook as verify-email / profile: trial or school guardian (docs/10 § 6.1). */
+	if (result === 'confirmed') await syncSchoolAccess(db, targetId);
+	return 'ok';
 }
