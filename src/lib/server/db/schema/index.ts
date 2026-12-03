@@ -21,3 +21,4 @@ export * from './volunteer-requests';
 export * from './school';
 export * from './school-schedule';
 export * from './school-packages';
+export * from './school-cash';
