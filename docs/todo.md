@@ -5,52 +5,66 @@
 
 ## Задача
 
-11.6 — кабинет тренера: свои группы/слоты, сканер (камера), ручная отметка, результат скана.
+11.7 — сгорание пакетов и письма-минимум: остаток 2, 14/3 дня до `ends_at`, день сгорания, предложение пакета после списания пробного.
 
 ## Файлы (ожидаемо)
 
-- `src/lib/server/services/school/coach-access.ts` (+ test) — живой `trainer` + свои группы/слоты; админ `school.manage` — любой слот
-- `src/lib/server/services/school/check-in.ts` (+ test) — QR/`verifyPupilQr` и manual → списание + ledger; повтор → `attend_repeat`
-- `src/routes/[[lang=lang]]/(site)/cabinet/school/coach/+page.server.ts` (+ svelte) — список групп/слотов тренера
-- `src/routes/[[lang=lang]]/(site)/cabinet/school/coach/[slotId]/+page.server.ts` (+ svelte / Scanner) — «приду», камера, ручная отметка; `Permissions-Policy: camera=(self)` только здесь
-- i18n: ключи coach / scan / manual (en/ru/hy)
+- `src/lib/server/db/schema/school-packages.ts` + миграция `0021_*` + `scripts/rollback/0021_down.sql` + строка в `docs/02-DATABASE.md` § 13 — колонки идемпотентности напоминаний
+- `src/lib/server/services/school/expire-packages.ts` (+ test) — `active` + `ends_at ≤ now` → `expired`, ledger `package_burn` (delta = −remaining), remaining → 0, письмо «сгорело»
+- `src/lib/server/services/school/reminders.ts` (+ test) — письма: remaining=2; 14 и 3 дня до `ends_at` (claim колонки → send)
+- `src/lib/server/services/school/school-mail.ts` — тексты писем (i18n RU/HY/EN), ссылка в `/cabinet/school`
+- `src/lib/server/services/school/check-in.ts` (+ test) — после `trial_consumed` письмо «купить пакет» (best-effort / claim)
+- `src/routes/api/cron/school/+server.ts` + `.github/workflows/cron.yml` — ежедневный POST рядом с memberships
+- i18n: `*-school.ts` ключи `mail.school_*`
 
 ## Не ломать
 
-- Ученик `/cabinet/school` (11.5): QR, «приду», покупка — не трогать контракты
-- `verifyPupilQr` / HMAC / TTL — только потреблять
-- Append-only `school_ledger`; unique live intents/packages
-- Глобальный `Permissions-Policy` `camera=()` — не ослаблять сайт целиком (только заголовок маршрута слота)
+- Append-only `school_ledger` (сгорание — одна `package_burn`, без UPDATE/DELETE старых строк)
+- Check-in / coach / purchase / payment effects — контракты 11.4–11.6
+- Unique live package (`pending|active`); `exhausted` не трогать сгоранием
+- Разовое с `ends_at` null — без time-reminders и без burn по сроку
+- Существующие cron (`memberships`, `certificates`, …) и `CRON_SECRET`
 
 ## Проверка
 
-- `npx vitest run src/lib/server/services/school/check-in.test.ts src/lib/server/services/school/coach-access.test.ts`
+- `npx vitest run src/lib/server/services/school/expire-packages.test.ts src/lib/server/services/school/reminders.test.ts src/lib/server/services/school/check-in.test.ts`
 - `npm run check` · `npm run lint`
 
 ## Риск
 
-`high` (списание в ledger, право через сертификат/группу, персональные данные, Permissions-Policy камеры)
+`high` (миграция, ledger `package_burn`, cron, письма, остаток/статус пакета)
 
 ## Читать
 
-- `10` § 8.3–8.4, § 11, § 16 п.5–6,8 · `09` этап 11 задача 11.6 · `zone-notes` Школа (11.5 → 11.6)
+- `10` § 5.2–5.4, § 6.1, § 16 п.7 · `09` этап 11 задача 11.7 · `02` § 13 `school_packages`/`school_ledger` · `zone-notes` Школа · образец `memberships/reminders.ts` + `daily.ts` + `/api/cron/memberships`
 
 ## Решения SPEC
 
-1. **Доступ:** не `user_role`. `assertCoachSlot(db, actor, slotId)`: слот не отменён; actor = `slot.trainerUserId` **и** живой сертификат `trainer`, **или** `school.manage`. Без сертификата / чужой слот → отказ (критерий 8).
-2. **ЛК:** `/cabinet/school/coach` — свои published-группы и ближайшие слоты; `/cabinet/school/coach/[slotId]` — список live «приду», сканер, ручная отметка. Ссылка в меню кабинета или со страницы школы — только если есть доступ тренера (живой cert + ≥1 группа) или admin.
-3. **Списание (`checkIn`)** в транзакции: уже есть debit на слот (`session_scan`|`session_manual`|`trial_consumed`|`open_free_attend`) → ledger `attend_repeat`, delta 0, без повторного списания. Иначе по приоритету: active package `remaining>0` → −1, при 0 статус `exhausted`, ledger `session_scan`|`session_manual`; иначе живое пробное → `trial_consumed` + `consumed_at`/`consumed_slot_id` (и на `regular`, и на `open_free`); иначе слот `open_free` → `open_free_attend` delta 0; иначе `no_balance`. `createdBy` = actor. Членство не требуется. «Чужой группы» = чужой **слот** (п.1), не требование «приду» для списания.
-4. **QR:** action/`+server` принимает token → `verifyPupilQr` → `checkIn(..., 'scan')`. Камера: `BarcodeDetector` + fallback поле ввода токена; **без новых npm-библиотек**. На `+page.server` слота: `setHeaders({ 'permissions-policy': 'camera=(self)' })` — глобальный запрет не менять.
-5. **Ручная:** ученик из списка «приду» или поиск по имени/email (uuid/email); причина из списка (`qr_failed`|`network`|`other`) → comment; ledger `session_manual`.
-6. **Не в 11.6:** наличные B, сгорание/письма 11.7, главная 11.8, офлайн, ослабление «чужой группы», миграции.
+1. **Сгорание (cron):** `status=active` и `ends_at ≤ now` (есть срок): в транзакции → `expired`, `remaining_sessions=0`, ledger `package_burn` с `delta_sessions = −было`, `packageId`, `createdBy=null`. Уже `expired`/`exhausted` — пропуск. Повтор cron идемпотентен. Письмо «сгорело» + CTA купить — после коммита (как membership: ошибка send только в лог).
+2. **Напоминания (cron, тот же daily):** (а) `active` + `remaining_sessions=2` + не отмечено; (б) `active` + `ends_at` в окне 14д / 3д (как membership: узкое окно, 3д раньше 14д). Claim колонки до send. Разовые без `ends_at` — только (а), если remaining=2.
+3. **После пробного:** в `checkIn` после успешного `trial_consumed` — письмо с предложением пакета (ссылка `/cabinet/school`). Пробное одноразово → повторного списания нет; маркер на trial (`offer_mailed_at`) — claim до send, чтобы retry cron/повторный путь не дублировал (если письмо только из check-in — колонка всё равно для явной идемпотентности при тестах/ретраях).
+4. **Тексты:** служебные шаблоны через i18n (`mail.school_*`), языки профиля ученика — как `school_guardian` / membership. UI «шаблоны в админке» и HTML-конструктор — **не** в 11.7 (бэклог `10` § 15).
+5. **Cron:** новый `POST /api/cron/school` + шаг в суточном job `cron.yml` (09:00 Ереван), `cronAccess` + `CRON_SECRET`. Не смешивать с memberships.
+6. **Не в 11.7:** заморозка/продление (C), наличные (B), главная 11.8, права зоны 11.9, офлайн, маркетинг-рассылки, истечение неиспользованного пробного письмом (дата уже режет доступ; отдельного статуса/письма в A нет).
 
 ## Migration Gate
 
-Не нужна.
+**Нужна.** План `0021_school_reminders` (имя уточнить при RED):
+
+| Изменение | Зачем |
+|---|---|
+| `school_packages.reminded_remaining_2_at timestamptz null` | идемпотентность письма «осталось 2» |
+| `school_packages.reminded_14_at timestamptz null` | за 14 дней до `ends_at` |
+| `school_packages.reminded_3_at timestamptz null` | за 3 дня до `ends_at` |
+| `school_trials.offer_mailed_at timestamptz null` | идемпотентность письма после списания пробного |
+
+Откат: `DROP COLUMN` этих четырёх (`scripts/rollback/0021_down.sql`). Данных не удаляет. Enum/`package_burn` уже есть в `0020`.
+
+**Ждём «go» владельца до RED.**
 
 ## Фазы
 
 - [x] SPEC
-- [x] RED `17eaafd`
-- [x] GREEN `3097036`
+- [ ] RED (после «go» на миграцию)
+- [ ] GREEN
 - [ ] REVIEW (этапа / волны — позже)

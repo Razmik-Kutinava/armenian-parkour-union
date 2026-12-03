@@ -148,6 +148,13 @@
       "when": 1796207919012,
       "tag": "0020_school",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796276154193,
+      "tag": "0021_school_reminders",
+      "breakpoints": true
     }
   ]
 }

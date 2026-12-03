@@ -51,6 +51,9 @@ export const schoolPackages = pgTable(
 		startsAt: timestamp('starts_at', { withTimezone: true }),
 		endsAt: timestamp('ends_at', { withTimezone: true }),
 		paymentId: uuid('payment_id').references(() => payments.id),
+		remindedRemaining2At: timestamp('reminded_remaining_2_at', { withTimezone: true }),
+		reminded14At: timestamp('reminded_14_at', { withTimezone: true }),
+		reminded3At: timestamp('reminded_3_at', { withTimezone: true }),
 		createdAt: createdAt(),
 		updatedAt: updatedAt()
 	},
@@ -84,6 +87,7 @@ export const schoolTrials = pgTable(
 		expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
 		consumedAt: timestamp('consumed_at', { withTimezone: true }),
 		consumedSlotId: uuid('consumed_slot_id').references(() => schoolSlots.id),
+		offerMailedAt: timestamp('offer_mailed_at', { withTimezone: true }),
 		createdAt: createdAt(),
 		updatedAt: updatedAt()
 	},

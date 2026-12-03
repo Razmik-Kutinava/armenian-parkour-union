@@ -167,13 +167,19 @@ export async function checkInByToken(
 	return debitPupil(db, actor, slotId, verified.userId, 'scan', null, now);
 }
 
+export type CheckInMailDeps = {
+	send: (mail: { to: string; subject: string; text: string }) => Promise<void>;
+	siteUrl: string | undefined;
+};
+
 export async function checkInManual(
 	db: LimitDb,
 	actor: CoachActor,
 	slotId: string,
 	pupilId: string,
 	reason: ManualReason,
-	now = new Date()
+	now = new Date(),
+	_mail?: CheckInMailDeps
 ): Promise<CheckInOk | CheckInFail> {
 	return debitPupil(db, actor, slotId, pupilId, 'manual', reason, now);
 }

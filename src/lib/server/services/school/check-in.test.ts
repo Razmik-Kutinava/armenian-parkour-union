@@ -148,4 +148,42 @@ describe.skipIf(!testDbUrl)('school: check-in', () => {
 			expect(openRes).toMatchObject({ ok: true, kind: 'open_free_attend' });
 		});
 	});
+
+	it('after trial_consumed mails package offer once (claim offer_mailed_at)', async () => {
+		await inRollback(async (tx) => {
+			const trainer = await coach(tx);
+			const actor = { id: trainer.id, role: 'member' as const };
+			const s = await slot(tx, trainer.id);
+			const p = await insertUser(tx, {
+				emailVerified: true,
+				birthDate: bornYearsAgo(15, now),
+				locale: 'en'
+			});
+			await tx.insert(schoolTrials).values({
+				userId: p.id,
+				issuedAt: now,
+				expiresAt: new Date('2027-01-01T00:00:00Z')
+			});
+
+			const sent: { to: string; text: string }[] = [];
+			const mail = {
+				siteUrl: 'https://parkour.am',
+				send: async (m: { to: string; text: string }) => {
+					sent.push(m);
+				}
+			};
+			const first = await checkInManual(tx, actor, s.id, p.id, 'qr_failed', now, mail);
+			expect(first).toMatchObject({ ok: true, kind: 'trial_consumed' });
+			expect(sent).toHaveLength(1);
+			expect(sent[0].to).toBe(p.email);
+			expect(sent[0].text).toContain('/cabinet/school');
+
+			const [trial] = await tx.select().from(schoolTrials).where(eq(schoolTrials.userId, p.id));
+			expect(trial.offerMailedAt).not.toBeNull();
+
+			const other = await slot(tx, trainer.id);
+			await checkInManual(tx, actor, other.id, p.id, 'other', now, mail);
+			expect(sent).toHaveLength(1);
+		});
+	});
 });
