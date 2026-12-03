@@ -101,9 +101,7 @@ describe.skipIf(!testDbUrl)('school: package reminders', () => {
 			const summary = await runSchoolDaily(tx, { send, siteUrl: SITE, now: NOW });
 			expect(summary.reminded).toBe(3);
 			expect(sent).toHaveLength(3);
-			expect(sent.map((m) => m.to).sort()).toEqual(
-				[twoLeft.email, soon.email, later.email].sort()
-			);
+			expect(sent.map((m) => m.to).sort()).toEqual([twoLeft.email, soon.email, later.email].sort());
 
 			const [m2] = await tx.select().from(schoolPackages).where(eq(schoolPackages.id, pkgTwo.id));
 			const [m3] = await tx.select().from(schoolPackages).where(eq(schoolPackages.id, pkg3.id));

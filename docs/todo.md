@@ -66,5 +66,5 @@
 
 - [x] SPEC
 - [x] RED `ad172f5`
-- [x] GREEN
+- [x] GREEN `a852fab`
 - [ ] REVIEW (этапа / волны — позже)
