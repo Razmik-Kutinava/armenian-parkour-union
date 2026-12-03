@@ -56,9 +56,9 @@ describe.skipIf(!testDbUrl)('school: coach access', () => {
 			});
 			const slot = await makeSlot(tx, trainer.id);
 
-			expect(await assertCoachSlot(tx, { id: trainer.id, role: 'member' }, slot.id, now)).toEqual(
-				{ ok: true }
-			);
+			expect(await assertCoachSlot(tx, { id: trainer.id, role: 'member' }, slot.id, now)).toEqual({
+				ok: true
+			});
 
 			const admin = await insertUser(tx, { emailVerified: true, role: 'admin' });
 			expect(await assertCoachSlot(tx, { id: admin.id, role: 'admin' }, slot.id, now)).toEqual({
@@ -73,9 +73,10 @@ describe.skipIf(!testDbUrl)('school: coach access', () => {
 				status: 'active',
 				expiresAt: new Date('2027-01-01T00:00:00Z')
 			});
-			expect(await assertCoachSlot(tx, { id: stranger.id, role: 'member' }, slot.id, now)).toEqual(
-				{ ok: false, reason: 'forbidden' }
-			);
+			expect(await assertCoachSlot(tx, { id: stranger.id, role: 'member' }, slot.id, now)).toEqual({
+				ok: false,
+				reason: 'forbidden'
+			});
 
 			const noCert = await insertUser(tx, { emailVerified: true, role: 'member' });
 			const ownSlot = await makeSlot(tx, noCert.id);

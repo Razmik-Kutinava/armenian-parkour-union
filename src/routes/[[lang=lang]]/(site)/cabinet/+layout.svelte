@@ -3,24 +3,30 @@
 	import { currentLocale, localizePath, t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import type { LayoutProps } from './$types';
 
-	let { children }: LayoutProps = $props();
+	let { data, children }: LayoutProps = $props();
 
 	/* docs/06 section 5. On a phone the menu scrolls sideways above the page. */
-	const sections: [MessageKey, string][] = [
-		['cabinet.nav.overview', '/cabinet'],
-		['cabinet.nav.profile', '/cabinet/profile'],
-		['cabinet.nav.membership', '/cabinet/membership'],
-		['cabinet.nav.events', '/cabinet/events'],
-		['cabinet.nav.progress', '/cabinet/progress'],
-		['cabinet.nav.points', '/cabinet/points'],
-		['cabinet.nav.videos', '/cabinet/videos'],
-		['cabinet.nav.training', '/cabinet/training'],
-		['cabinet.nav.volunteer', '/cabinet/volunteer'],
-		['cabinet.nav.school', '/cabinet/school'],
-		['cabinet.nav.orders', '/cabinet/orders'],
-		['cabinet.nav.payments', '/cabinet/payments'],
-		['cabinet.nav.documents', '/cabinet/documents']
-	];
+	const sections = $derived.by(() => {
+		const items: [MessageKey, string][] = [
+			['cabinet.nav.overview', '/cabinet'],
+			['cabinet.nav.profile', '/cabinet/profile'],
+			['cabinet.nav.membership', '/cabinet/membership'],
+			['cabinet.nav.events', '/cabinet/events'],
+			['cabinet.nav.progress', '/cabinet/progress'],
+			['cabinet.nav.points', '/cabinet/points'],
+			['cabinet.nav.videos', '/cabinet/videos'],
+			['cabinet.nav.training', '/cabinet/training'],
+			['cabinet.nav.volunteer', '/cabinet/volunteer'],
+			['cabinet.nav.school', '/cabinet/school']
+		];
+		if (data.showSchoolCoach) items.push(['cabinet.nav.schoolCoach', '/cabinet/school/coach']);
+		items.push(
+			['cabinet.nav.orders', '/cabinet/orders'],
+			['cabinet.nav.payments', '/cabinet/payments'],
+			['cabinet.nav.documents', '/cabinet/documents']
+		);
+		return items;
+	});
 	const current = (path: string) => {
 		const here = localizePath(page.url.pathname, 'en');
 		return path === '/cabinet' ? here === path : here === path || here.startsWith(`${path}/`);
