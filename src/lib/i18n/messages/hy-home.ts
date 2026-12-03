@@ -21,5 +21,13 @@ export const hyHome: Partial<Messages> = {
 		'Միջոցառումների, արդյունքների և ակտիվության համար միավորները բարձրացնում են ձեզ վարկանիշում։',
 	'home.cta.title': 'Միացեք մեզ',
 	'home.cta.text': 'Դարձեք Հայաստանի պարկուրի համայնքի մաս։',
-	'home.cta.login': 'Մուտք'
+	'home.cta.login': 'Մուտք',
+	'home.school.kicker': 'Մարզումներ',
+	'home.school.title': 'Պարկուրի դպրոց',
+	'home.school.lead':
+		'Կանոնավոր պարապմունքներ Երևանում՝ փաթեթներ, մեկանգամյա և փորձնական պարապմունք նոր աշակերտների համար։',
+	'home.school.sessions': '{count} պարապմունք',
+	'home.school.duration': '{days} օր',
+	'home.school.noExpiry': 'Առանց ժամկետի',
+	'home.school.cta': 'Դպրոցի կաբինետ'
 };

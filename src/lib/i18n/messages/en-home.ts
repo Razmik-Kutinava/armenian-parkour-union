@@ -18,5 +18,13 @@ export const enHome = {
 	'home.step4.text': 'Points for events, results and activity raise you in the ranking.',
 	'home.cta.title': 'Join us',
 	'home.cta.text': 'Become part of the parkour community of Armenia.',
-	'home.cta.login': 'Log in'
+	'home.cta.login': 'Log in',
+	'home.school.kicker': 'Training',
+	'home.school.title': 'Parkour school',
+	'home.school.lead':
+		'Regular classes in Yerevan: packages, single sessions and a free trial for new pupils.',
+	'home.school.sessions': '{count} sessions',
+	'home.school.duration': '{days} days',
+	'home.school.noExpiry': 'No expiry',
+	'home.school.cta': 'Go to school cabinet'
 };

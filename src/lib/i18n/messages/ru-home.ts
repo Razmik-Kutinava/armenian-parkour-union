@@ -19,5 +19,13 @@ export const ruHome: Partial<Messages> = {
 	'home.step4.text': 'Баллы за события, результаты и активность поднимают вас в рейтинге.',
 	'home.cta.title': 'Присоединяйтесь',
 	'home.cta.text': 'Станьте частью паркур-сообщества Армении.',
-	'home.cta.login': 'Войти'
+	'home.cta.login': 'Войти',
+	'home.school.kicker': 'Тренировки',
+	'home.school.title': 'Школа паркура',
+	'home.school.lead':
+		'Регулярные занятия в Ереване: пакеты, разовые и пробное занятие для новых учеников.',
+	'home.school.sessions': '{count} занятий',
+	'home.school.duration': '{days} дн.',
+	'home.school.noExpiry': 'Без срока',
+	'home.school.cta': 'В кабинет школы'
 };

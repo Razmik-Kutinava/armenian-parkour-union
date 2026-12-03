@@ -52,6 +52,6 @@
 ## Фазы
 
 - [x] SPEC
-- [ ] RED
-- [ ] GREEN
+- [x] RED `1aba117`
+- [x] GREEN
 - [ ] REVIEW (этапа / волны — позже)

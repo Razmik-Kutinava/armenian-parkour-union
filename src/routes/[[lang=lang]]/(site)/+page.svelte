@@ -1,8 +1,8 @@
 <script lang="ts">
 	import EventCard from '#lib/components/site/EventCard.svelte';
-	import FestAnnouncement from '#lib/components/site/FestAnnouncement.svelte';
 	import HeroSlider from '#lib/components/site/hero/HeroSlider.svelte';
 	import HomeJoin from '#lib/components/site/home/HomeJoin.svelte';
+	import HomeSchool from '#lib/components/site/home/HomeSchool.svelte';
 	import HomeSection from '#lib/components/site/home/HomeSection.svelte';
 	import HomeSteps from '#lib/components/site/home/HomeSteps.svelte';
 	import NewsCard from '#lib/components/site/NewsCard.svelte';
@@ -11,15 +11,15 @@
 	import { localizePath } from '#lib/i18n/locales.ts';
 	import type { PageProps } from './$types';
 
-	/* docs/06 section 4.1, top to bottom; a section without data is not shown. */
+	/* docs/10 § 12 + 06 § 4.1: school first; a section without data is not shown. */
 	let { data }: PageProps = $props();
 	const guest = $derived(!data.viewer);
 	const href = (path: string) => localizePath(path, currentLocale());
 </script>
 
 <SeoHead seo={data.seo} />
+<HomeSchool products={data.schoolProducts} />
 <HeroSlider slides={data.slides} />
-<FestAnnouncement />
 
 {#if data.events.length}
 	<HomeSection title={t('home.events')} more={{ label: t('home.eventsAll'), path: '/events' }}>
