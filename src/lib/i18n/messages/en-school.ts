@@ -24,6 +24,12 @@ export const enSchool = {
 	'mail.school_cash_confirm.subject': 'Confirm cash payment for {product}',
 	'mail.school_cash_confirm.text':
 		'Your coach recorded a cash payment for {product} ({amount}). Confirm that you paid: {url}',
+	'mail.school_cash_remind.subject': 'Deposit overdue cash ({amount})',
+	'mail.school_cash_remind.text':
+		'Hello, {name}!\n\nCash sale {amount} was due on {date}. Mark the deposit in your coach cabinet: {url}',
+	'mail.school_cash_escalate.subject': 'Coach cash overdue: {coach} ({amount})',
+	'mail.school_cash_escalate.text':
+		'Coach {coach} has not deposited cash {amount} (due {date}). Open admin cash: {url}',
 	'school.cashConfirm.title': 'Confirm cash payment',
 	'school.cashConfirm.ok': 'Thank you. Your school package is now active.',
 	'school.cashConfirm.already': 'This cash payment was already confirmed.',

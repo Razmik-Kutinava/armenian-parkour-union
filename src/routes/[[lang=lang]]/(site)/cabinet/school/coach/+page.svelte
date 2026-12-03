@@ -41,6 +41,12 @@
 	<section class="flex flex-col gap-3">
 		<h2 class="text-xl font-bold text-ink-900">{t('cabinet.school.coachCashTitle')}</h2>
 		<p class="text-ink-700">{t('cabinet.school.coachCashLead')}</p>
+		{#if data.hold.cashBlocked}
+			<p role="status" class="text-ink-900">{t('cabinet.school.coachCashHoldCash')}</p>
+		{/if}
+		{#if data.hold.scanBlocked}
+			<p role="status" class="text-ink-900">{t('cabinet.school.coachCashHoldScan')}</p>
+		{/if}
 		{#if form?.cashReceived}
 			<p role="status" class="text-ink-900">{t('cabinet.school.coachCashOk')}</p>
 		{/if}
@@ -92,6 +98,11 @@
 						{#if sale.awaitingPupil}
 							<p class="text-sm text-ink-700">{t('cabinet.school.coachCashAwaitConfirm')}</p>
 						{:else if sale.canDeposit}
+							{#if sale.overdue}
+								<p class="text-sm font-bold text-ink-900">
+									{t('cabinet.school.coachCashOverdue')}
+								</p>
+							{/if}
 							{#if sale.dueAt}
 								<p class="text-sm text-ink-700">
 									{t('cabinet.school.coachCashDue', { date: when(sale.dueAt) })}

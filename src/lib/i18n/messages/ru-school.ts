@@ -23,6 +23,12 @@ export const ruSchool = {
 	'mail.school_cash_confirm.subject': 'Подтвердите оплату наличными: {product}',
 	'mail.school_cash_confirm.text':
 		'Тренер отметил оплату наличными за {product} ({amount}). Подтвердите, что вы передали деньги: {url}',
+	'mail.school_cash_remind.subject': 'Просрочено внесение наличных ({amount})',
+	'mail.school_cash_remind.text':
+		'Здравствуйте, {name}!\n\nНаличные {amount} нужно было внести до {date}. Отметьте внесение в кабинете тренера: {url}',
+	'mail.school_cash_escalate.subject': 'Просрочка наличных: {coach} ({amount})',
+	'mail.school_cash_escalate.text':
+		'Тренер {coach} не внёс наличные {amount} (срок {date}). Админка наличных: {url}',
 	'school.cashConfirm.title': 'Подтверждение наличных',
 	'school.cashConfirm.ok': 'Спасибо. Пакет школы теперь активен.',
 	'school.cashConfirm.already': 'Эта оплата наличными уже подтверждена.',

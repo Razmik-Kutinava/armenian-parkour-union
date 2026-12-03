@@ -12,8 +12,8 @@
 
 | Параметр | Значение |
 |---|---|
-| Текущий этап | 11 — A owner-checks; B 11.11 SBR |
-| Последнее обновление | 2026-12-03, 11.11 stopper ladder go |
+| Текущий этап | 11 — A owner-checks; B 11.11 GREEN |
+| Последнее обновление | 2026-12-03, 11.11 cash stopper GREEN |
 | База REVIEW этапа | `79bedc6` (после REVIEW волны A) |
 | Ветка | `master` |
 | Адрес сайта | https://parkour.am |

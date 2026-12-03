@@ -3,10 +3,11 @@ import type { LimitDb } from '../../auth/rate-limit';
 import type { Mail } from '../../mail/resend';
 import { schoolLedger, schoolPackages } from '../../db/schema/school-packages';
 import { users } from '../../db/schema/users';
+import { runCashStopperDaily } from './cash-stopper';
 import { sendSchoolReminders } from './reminders';
 import { burnedLetter } from './school-mail';
 
-/* docs/10 § 5.2–5.4: daily burn + reminders (POST /api/cron/school). */
+/* docs/10 § 5.2–5.4 / 11.11: daily burn + reminders + cash stopper. */
 
 export type SchoolDailyDeps = {
 	send: (mail: Mail) => Promise<void>;
@@ -14,7 +15,12 @@ export type SchoolDailyDeps = {
 	now?: Date;
 };
 
-export type SchoolDailySummary = { burned: number; reminded: number };
+export type SchoolDailySummary = {
+	burned: number;
+	reminded: number;
+	cashReminded: number;
+	cashEscalated: number;
+};
 
 async function burnEnded(
 	db: LimitDb,
@@ -91,5 +97,11 @@ export async function runSchoolDaily(
 	const now = deps.now ?? new Date();
 	const burned = await burnEnded(db, now, deps);
 	const reminded = await sendSchoolReminders(db, now, deps);
-	return { burned, reminded };
+	const cash = await runCashStopperDaily(db, { ...deps, now });
+	return {
+		burned,
+		reminded,
+		cashReminded: cash.reminded,
+		cashEscalated: cash.escalated
+	};
 }

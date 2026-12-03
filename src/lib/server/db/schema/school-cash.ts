@@ -48,6 +48,8 @@ export const schoolCashSales = pgTable(
 		coachDepositedAt: timestamp('coach_deposited_at', { withTimezone: true }),
 		adminConfirmedAt: timestamp('admin_confirmed_at', { withTimezone: true }),
 		adminConfirmedBy: uuid('admin_confirmed_by').references(() => users.id),
+		coachDepositRemindedAt: timestamp('coach_deposit_reminded_at', { withTimezone: true }),
+		adminEscalatedAt: timestamp('admin_escalated_at', { withTimezone: true }),
 		createdAt: createdAt(),
 		updatedAt: updatedAt()
 	},

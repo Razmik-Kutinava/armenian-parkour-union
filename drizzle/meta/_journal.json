@@ -162,6 +162,13 @@
       "when": 1796350000000,
       "tag": "0022_school_cash",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796360000000,
+      "tag": "0023_school_cash_stopper",
+      "breakpoints": true
     }
   ]
 }

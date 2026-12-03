@@ -25,6 +25,7 @@ import type { Actions, PageServerLoad } from './$types';
 
 const REFUSED: Record<string, MessageKey> = {
 	forbidden: 'cabinet.school.coach.error.forbidden',
+	deposit_hold: 'cabinet.school.coach.error.deposit_hold',
 	not_found: 'cabinet.school.coach.error.notFound',
 	slot_unavailable: 'cabinet.school.coach.error.slot',
 	invalid_token: 'cabinet.school.coach.error.token',

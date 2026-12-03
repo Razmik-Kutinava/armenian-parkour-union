@@ -13,14 +13,16 @@ import {
 } from '#lib/server/services/school/coach-access.ts';
 import { listCoachCashSales, markCashDeposited } from '#lib/server/services/school/cash-deposit.ts';
 import { receiveCashSale } from '#lib/server/services/school/cash-receive.ts';
+import { getCoachCashRestriction } from '#lib/server/services/school/cash-stopper.ts';
 import { listBuyableProducts } from '#lib/server/services/school/purchase-read.ts';
 import { schoolCabinetSettings } from '#lib/server/services/school/school-settings.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-/* docs/10 § 11 / 11.10: coach home — slots + cash receive/deposit. */
+/* docs/10 § 11 / 11.10–11.11: coach home — slots + cash + stopper ladder. */
 
 const RECEIVE_ERR: Record<string, MessageKey> = {
 	forbidden: 'cabinet.school.coachCashError.forbidden',
+	deposit_hold: 'cabinet.school.coachCashError.deposit_hold',
 	pupil_not_found: 'cabinet.school.coachCashError.pupil',
 	email_unverified: 'cabinet.school.coachCashError.ready',
 	birth_date_missing: 'cabinet.school.coachCashError.ready',
@@ -37,13 +39,20 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 	if (!(await isSchoolCoach(db, user.id, user.role))) error(403, 'Forbidden');
 	const settings = await schoolCabinetSettings(db);
 	const actor = { id: user.id, role: user.role };
-	const [groups, slots, products, sales] = await Promise.all([
+	const now = new Date();
+	const [groups, slots, products, sales, hold] = await Promise.all([
 		listCoachGroups(db, user.id),
 		listVisibleCoachSlots(db, actor, { horizonDays: settings.slotHorizonDays }),
 		listBuyableProducts(db),
-		listCoachCashSales(db, user.id)
+		listCoachCashSales(db, user.id),
+		getCoachCashRestriction(db, user.id, now)
 	]);
 	return {
+		hold: {
+			stopper: hold.stopper,
+			cashBlocked: hold.cashBlocked,
+			scanBlocked: hold.scanBlocked
+		},
 		groups: groups.map((g) => ({
 			id: g.id,
 			title: pickLocalized(g.title as LocalizedText, locals.locale)
@@ -60,16 +69,25 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 			title: pickLocalized(p.title as LocalizedText, locals.locale),
 			price: formatPrice(p.amountMinor, p.currency, locals.locale)
 		})),
-		sales: sales.map((s) => ({
-			id: s.id,
-			pupil: s.pupilName?.trim() || s.pupilEmail,
-			amount: formatPrice(s.amountMinor, s.currency, locals.locale),
-			dueAt: s.depositDueAt?.toISOString() ?? null,
-			awaitingPupil: !s.pupilConfirmedAt,
-			canDeposit: Boolean(s.pupilConfirmedAt && !s.coachDepositedAt),
-			deposited: Boolean(s.coachDepositedAt && !s.adminConfirmedAt),
-			settled: Boolean(s.adminConfirmedAt)
-		}))
+		sales: sales.map((s) => {
+			const overdue = Boolean(
+				s.pupilConfirmedAt &&
+				!s.coachDepositedAt &&
+				s.depositDueAt &&
+				s.depositDueAt.getTime() <= now.getTime()
+			);
+			return {
+				id: s.id,
+				pupil: s.pupilName?.trim() || s.pupilEmail,
+				amount: formatPrice(s.amountMinor, s.currency, locals.locale),
+				dueAt: s.depositDueAt?.toISOString() ?? null,
+				awaitingPupil: !s.pupilConfirmedAt,
+				canDeposit: Boolean(s.pupilConfirmedAt && !s.coachDepositedAt),
+				overdue,
+				deposited: Boolean(s.coachDepositedAt && !s.adminConfirmedAt),
+				settled: Boolean(s.adminConfirmedAt)
+			};
+		})
 	};
 };
 

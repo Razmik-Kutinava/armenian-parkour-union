@@ -33,9 +33,11 @@ describe('school: coachCashLevels', () => {
 			cashBlocked: false,
 			scanBlocked: false
 		});
-		expect(
-			coachCashLevels({ debtMinor: 3_000, oldestOverdueAt: due, now: due })
-		).toEqual({ stopper: true, cashBlocked: true, scanBlocked: false });
+		expect(coachCashLevels({ debtMinor: 3_000, oldestOverdueAt: due, now: due })).toEqual({
+			stopper: true,
+			cashBlocked: true,
+			scanBlocked: false
+		});
 		expect(
 			coachCashLevels({
 				debtMinor: PACKAGE_UNIT_MINOR * 3,
@@ -83,12 +85,7 @@ async function coachReady(tx: Tx) {
 	return { coach, place, group };
 }
 
-async function matchedSale(
-	tx: Tx,
-	coachId: string,
-	amountMinor: number,
-	pupilEmail: string
-) {
+async function matchedSale(tx: Tx, coachId: string, amountMinor: number, pupilEmail: string) {
 	const pupil = await insertUser(tx, {
 		emailVerified: true,
 		birthDate: bornYearsAgo(16, confirmAt),
@@ -216,9 +213,9 @@ describe.skipIf(!testDbUrl)('school: cash stopper daily + ladder', () => {
 					capacity: 10
 				})
 				.returning();
-			expect(await assertCoachSlot(tx, { id: coach.id, role: 'member' }, slot.id, weekLater)).toEqual(
-				{ ok: false, reason: 'deposit_hold' }
-			);
+			expect(
+				await assertCoachSlot(tx, { id: coach.id, role: 'member' }, slot.id, weekLater)
+			).toEqual({ ok: false, reason: 'deposit_hold' });
 			expect(
 				await assertCoachSlot(tx, { id: admin.id, role: 'admin' }, slot.id, weekLater)
 			).toEqual({ ok: true });

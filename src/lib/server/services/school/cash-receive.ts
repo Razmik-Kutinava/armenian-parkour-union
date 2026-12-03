@@ -12,8 +12,10 @@ import { schoolLedger, schoolPackages } from '../../db/schema/school-packages';
 import { users } from '../../db/schema/users';
 import { writeAudit } from '../audit';
 import { isUuid } from '../users/target';
+import { roleCan } from '../../auth/permissions';
 import { findCheckInPupil, isSchoolCoach } from './coach-access';
 import { schoolCashConfirmMail } from './cash-mail';
+import { getCoachCashRestriction } from './cash-stopper';
 import { schoolReady, type SchoolReady } from './eligibility';
 
 /* docs/10 § 9.2 / 11.10: coach records cash → pending package + pupil confirm mail. */
@@ -35,6 +37,7 @@ export type CashReceiveDeps = {
 type Refusal =
 	| SchoolReady
 	| 'forbidden'
+	| 'deposit_hold'
 	| 'pupil_not_found'
 	| 'product_unavailable'
 	| 'already_active'
@@ -57,6 +60,10 @@ export async function receiveCashSale(
 	const now = deps.now ?? new Date();
 	if (!(await isSchoolCoach(db, coach.id, coach.role, now))) {
 		return { ok: false, reason: 'forbidden' };
+	}
+	if (!roleCan(coach.role, 'school.manage')) {
+		const hold = await getCoachCashRestriction(db, coach.id, now);
+		if (hold.cashBlocked) return { ok: false, reason: 'deposit_hold' };
 	}
 	const pupil = await findCheckInPupil(db, input.pupilQuery);
 	if (!pupil) return { ok: false, reason: 'pupil_not_found' };

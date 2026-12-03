@@ -8,8 +8,9 @@ import { schoolAttendIntents, schoolSlots } from '../../db/schema/school-schedul
 import { users } from '../../db/schema/users';
 import { liveCertificateOf } from '../staff/profile';
 import { isUuid } from '../users/target';
+import { getCoachCashRestriction } from './cash-stopper';
 
-/* docs/10 § 11: coach = live trainer cert + group assignment (admin may any slot). */
+/* docs/10 § 11 / 11.11: coach = cert + group; scan blocked on cash ladder. */
 
 export type CoachActor = { id: string; role: UserRole };
 
@@ -84,7 +85,8 @@ export async function listSlotIntents(db: LimitDb, slotId: string) {
 }
 
 export type AssertCoach =
-	{ ok: true } | { ok: false; reason: 'not_found' | 'forbidden' | 'slot_unavailable' };
+	| { ok: true }
+	| { ok: false; reason: 'not_found' | 'forbidden' | 'slot_unavailable' | 'deposit_hold' };
 
 export async function assertCoachSlot(
 	db: LimitDb,
@@ -107,6 +109,8 @@ export async function assertCoachSlot(
 	if (roleCan(actor.role, 'school.manage')) return { ok: true };
 	if (slot.trainerUserId !== actor.id) return { ok: false, reason: 'forbidden' };
 	if (!(await hasLiveTrainerCert(db, actor.id, now))) return { ok: false, reason: 'forbidden' };
+	const hold = await getCoachCashRestriction(db, actor.id, now);
+	if (hold.scanBlocked) return { ok: false, reason: 'deposit_hold' };
 	return { ok: true };
 }
 

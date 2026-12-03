@@ -23,6 +23,12 @@ export const hySchool = {
 	'mail.school_cash_confirm.subject': 'Հաստատեք կանխիկ վճարումը՝ {product}',
 	'mail.school_cash_confirm.text':
 		'Մարզիչը նշել է կանխիկ վճարում {product}-ի համար ({amount})։ Հաստատեք, որ փոխանցել եք գումարը՝ {url}',
+	'mail.school_cash_remind.subject': 'Ժամկետանց կանխիկ մուծում ({amount})',
+	'mail.school_cash_remind.text':
+		'Բարև, {name}։\n\n{amount} կանխիկը պետք էր մուծել մինչև {date}։ Նշեք մուծումը մարզչի կաբինետում՝ {url}',
+	'mail.school_cash_escalate.subject': 'Ժամկետանց կանխիկ՝ {coach} ({amount})',
+	'mail.school_cash_escalate.text':
+		'Մարզիչ {coach}-ը չի մուծել {amount} կանխիկը (ժամկետ՝ {date})։ Ադմին կանխիկ՝ {url}',
 	'school.cashConfirm.title': 'Կանխիկի հաստատում',
 	'school.cashConfirm.ok': 'Շնորհակալություն։ Դպրոցի փաթեթն այժմ ակտիվ է։',
 	'school.cashConfirm.already': 'Այս կանխիկ վճարումն արդեն հաստատված է։',

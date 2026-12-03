@@ -81,6 +81,8 @@ export const ruCabinetSchool = {
 	'cabinet.school.coachResult.manualOk': '{name}: отмечен. Остаток: {remaining}',
 	'cabinet.school.coachResult.repeat': 'Уже отмечен на этом слоте (без списания).',
 	'cabinet.school.coach.error.forbidden': 'Нельзя отмечать на этом слоте.',
+	'cabinet.school.coach.error.deposit_hold':
+		'Отметка остановлена: сначала внесите просроченные наличные.',
 	'cabinet.school.coach.error.notFound': 'Слот или ученик не найден.',
 	'cabinet.school.coach.error.slot': 'Слот недоступен.',
 	'cabinet.school.coach.error.token': 'Неверный QR-токен.',
@@ -108,7 +110,12 @@ export const ruCabinetSchool = {
 	'cabinet.school.coachCashSettled': 'Закрыто',
 	'cabinet.school.coachCashAwaitConfirm': 'Ждём ученика',
 	'cabinet.school.coachCashAwaitDeposit': 'Нужно внести',
+	'cabinet.school.coachCashOverdue': 'Просрочка внесения — стопер',
+	'cabinet.school.coachCashHoldCash': 'Приём новых наличных остановлен, пока не внесёте долг.',
+	'cabinet.school.coachCashHoldScan': 'Сканер остановлен, пока не внесёте просроченные наличные.',
 	'cabinet.school.coachCashError.forbidden': 'Нужен доступ тренера.',
+	'cabinet.school.coachCashError.deposit_hold':
+		'Приём наличных остановлен: сначала внесите просрочку.',
 	'cabinet.school.coachCashError.pupil': 'Ученик не найден.',
 	'cabinet.school.coachCashError.ready': 'Ученик ещё не готов к школе.',
 	'cabinet.school.coachCashError.already': 'У ученика уже есть pending или active пакет.',

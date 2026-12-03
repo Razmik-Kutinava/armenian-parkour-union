@@ -30,6 +30,7 @@ export type CheckInFail = {
 	ok: false;
 	reason:
 		| 'forbidden'
+		| 'deposit_hold'
 		| 'not_found'
 		| 'slot_unavailable'
 		| 'invalid_token'

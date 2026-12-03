@@ -991,6 +991,7 @@
 | deposit_due_at | timestamptz null | +2 раб. дня Asia/Yerevan после confirm |
 | coach_deposited_at | timestamptz null | тренер «положил на счёт» |
 | admin_confirmed_at, admin_confirmed_by | settle админом | |
+| coach_deposit_reminded_at, admin_escalated_at | timestamptz null | 11.11: одноразовые письма (миграция `0023_school_cash_stopper`) |
 
 Настройки горизонта слотов, TTL QR и т. п. — ключ `site_settings.school` (seed / админка, не колонки этой миграции).
 

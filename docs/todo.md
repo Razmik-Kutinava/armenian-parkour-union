@@ -70,6 +70,6 @@
 ## Фазы
 
 - [x] SPEC — решения зафиксированы; go на 0023
-- [ ] RED
-- [ ] GREEN
+- [x] RED
+- [x] GREEN
 - [ ] REVIEW (волна B после GREEN)

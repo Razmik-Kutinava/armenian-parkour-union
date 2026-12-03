@@ -1,4 +1,5 @@
 import { and, asc, eq, isNotNull, isNull } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { roleCan } from '../../auth/permissions';
 import type { UserRole } from '../../auth/session';
 import type { LimitDb } from '../../auth/rate-limit';
@@ -7,7 +8,10 @@ import { users } from '../../db/schema/users';
 import { writeAudit } from '../audit';
 import { isUuid } from '../users/target';
 
-/* docs/10 § 9.2 / 11.10: coach marks bank deposit → admin settles on statement. */
+/* docs/10 § 9.2 / 11.10–11.11: coach deposit → admin settle; open overdue list. */
+
+const cashPupil = alias(users, 'cash_pupil');
+const cashCoach = alias(users, 'cash_coach');
 
 export type CashDepositResult =
 	| { ok: true }
@@ -128,6 +132,33 @@ export async function listOpenCashSettlements(db: LimitDb) {
 			and(isNotNull(schoolCashSales.coachDepositedAt), isNull(schoolCashSales.adminConfirmedAt))
 		)
 		.orderBy(asc(schoolCashSales.coachDepositedAt));
+}
+
+/** Confirmed by pupil, not yet deposited by coach (in window or overdue). */
+export async function listOpenCashDeposits(db: LimitDb, now = new Date()) {
+	const rows = await db
+		.select({
+			id: schoolCashSales.id,
+			amountMinor: schoolCashSales.amountMinor,
+			currency: schoolCashSales.currency,
+			depositDueAt: schoolCashSales.depositDueAt,
+			coachUserId: schoolCashSales.coachUserId,
+			coachEmail: cashCoach.email,
+			coachName: cashCoach.name,
+			pupilEmail: cashPupil.email,
+			pupilName: cashPupil.name
+		})
+		.from(schoolCashSales)
+		.innerJoin(cashCoach, eq(cashCoach.id, schoolCashSales.coachUserId))
+		.innerJoin(cashPupil, eq(cashPupil.id, schoolCashSales.pupilUserId))
+		.where(
+			and(isNotNull(schoolCashSales.pupilConfirmedAt), isNull(schoolCashSales.coachDepositedAt))
+		)
+		.orderBy(asc(schoolCashSales.depositDueAt));
+	return rows.map((r) => ({
+		...r,
+		overdue: Boolean(r.depositDueAt && r.depositDueAt.getTime() <= now.getTime())
+	}));
 }
 
 export async function openCashSaleForPupil(db: LimitDb, pupilUserId: string) {
