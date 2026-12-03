@@ -13,7 +13,7 @@
 | Параметр | Значение |
 |---|---|
 | Текущий этап | 11 — волна A (REVIEW); 3.13 VPOS ждёт банк |
-| Последнее обновление | 2026-12-03, REVIEW волны A этапа 11 |
+| Последнее обновление | 2026-12-03, Deploy волны A на прод |
 | База REVIEW этапа | `79bedc6` (после REVIEW волны A) |
 | Ветка | `master` |
 | Адрес сайта | https://parkour.am |
@@ -52,6 +52,7 @@
 
 ## Сделано (последние 5)
 
+- 2026-12-03 | Deploy волны A | Fly Deploy ok, `release_command` migrate; Sentry release `3f7cfb1`; smoke `/` школа EN/HY, админ→login, регистрация+кабинет school | Actions `47102355458`
 - 2026-12-03 | REVIEW волны A этапа 11 (11.0–11.9, `d70edf9..HEAD`) | общее ревью без bugbot/security; crit-audit CLEAN; зона school PASS; practice-queue flake | `da365f7` |
 - 2026-12-03 | 11.9 права зоны | coach/membership/ledger tests; e2e home | `f1229df` / `e59e9fd`
 - 2026-12-03 | 11.8 главная школа | HomeSchool + тарифы; fest hero снят | `2f7e4e2`
