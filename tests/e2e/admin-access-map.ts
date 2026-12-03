@@ -124,7 +124,8 @@ export const ADMIN_READS = {
 	'/admin/school/groups/[id]': 'school.manage',
 	'/admin/school/templates': 'school.manage',
 	'/admin/school/templates/new': 'school.manage',
-	'/admin/school/templates/[id]': 'school.manage'
+	'/admin/school/templates/[id]': 'school.manage',
+	'/admin/school/cash': 'school.manage'
 } as const satisfies Record<string, Access>;
 
 export const ADMIN_WRITES = {
@@ -268,5 +269,6 @@ export const ADMIN_WRITES = {
 	'/admin/school/groups/[id]?/update': 'school.manage',
 	'/admin/school/templates/new?/default': 'school.manage',
 	'/admin/school/templates/[id]?/update': 'school.manage',
+	'/admin/school/cash?/settle': 'school.manage',
 	'POST /admin/locale': 'staff'
 } as const satisfies Record<AdminAction | NotAuditedAction, Access>;

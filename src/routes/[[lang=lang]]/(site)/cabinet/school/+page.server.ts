@@ -7,6 +7,8 @@ import { db } from '#lib/server/db/index.ts';
 import { cancelAttendIntent, setAttendIntent } from '#lib/server/services/school/attend-intent.ts';
 import { schoolReady } from '#lib/server/services/school/eligibility.ts';
 import { listOwnSessionLedger } from '#lib/server/services/school/ledger-read.ts';
+import { confirmCashSale } from '#lib/server/services/school/cash-confirm.ts';
+import { openCashSaleForPupil } from '#lib/server/services/school/cash-deposit.ts';
 import { orderSchoolPackage } from '#lib/server/services/school/purchase.ts';
 import { listBuyableProducts, ownLivePackage } from '#lib/server/services/school/purchase-read.ts';
 import { issuePupilQr } from '#lib/server/services/school/pupil-qr.ts';
@@ -45,14 +47,15 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 	const user = requireUser(locals.user);
 	setHeaders({ 'cache-control': 'no-store' });
 	const settings = await schoolCabinetSettings(db);
-	const [products, live, footer, ready, trial, slots, ledger] = await Promise.all([
+	const [products, live, footer, ready, trial, slots, ledger, openCash] = await Promise.all([
 		listBuyableProducts(db),
 		ownLivePackage(db, user.id),
 		getFooterSettings(db, locals.locale),
 		schoolReady(db, user.id),
 		ownSchoolTrial(db, user.id),
 		listCabinetSlots(db, user.id, { horizonDays: settings.slotHorizonDays }),
-		listOwnSessionLedger(db, user.id)
+		listOwnSessionLedger(db, user.id),
+		openCashSaleForPupil(db, user.id)
 	]);
 	const qr =
 		ready === 'ok' && BETTER_AUTH_SECRET
@@ -61,6 +64,7 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 	const name = user.name.trim() || user.email;
 	return {
 		ready,
+		openCash: Boolean(openCash),
 		requisites: footer.requisites,
 		payerName: name,
 		qr: qr
@@ -94,6 +98,12 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 };
 
 export const actions: Actions = {
+	confirmCash: async ({ locals }) => {
+		const user = requireUser(locals.user);
+		const result = await confirmCashSale(db, { userId: user.id });
+		if (!result.ok) return fail(400, { cashError: true as const });
+		return { cashConfirmed: true as const };
+	},
 	order: async ({ request, locals }) => {
 		const user = requireUser(locals.user);
 		const form = await request.formData();

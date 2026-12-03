@@ -89,5 +89,31 @@ export const enCabinetSchool = {
 	'cabinet.school.coach.error.tokenExpired': 'QR token expired — ask the pupil to refresh.',
 	'cabinet.school.coach.error.noBalance': 'No package, trial, or open-free entitlement.',
 	'cabinet.school.coach.error.reason': 'Choose a reason for manual check-in.',
-	'cabinet.school.coach.error.pupil': 'Pupil not found by that email or id.'
+	'cabinet.school.coach.error.pupil': 'Pupil not found by that email or id.',
+	'cabinet.school.cashTitle': 'Cash payment',
+	'cabinet.school.cashLead':
+		'Your coach recorded cash. Confirm that you handed over the money to activate the package.',
+	'cabinet.school.cashConfirm': 'I paid in cash',
+	'cabinet.school.cashConfirmed': 'Cash confirmed. Your package is active.',
+	'cabinet.school.cashError': 'Could not confirm this cash payment.',
+	'cabinet.school.coachCashTitle': 'Cash received',
+	'cabinet.school.coachCashLead':
+		'Record cash from a pupil (any school-ready account). They must confirm before the package activates.',
+	'cabinet.school.coachCashPupil': 'Pupil email',
+	'cabinet.school.coachCashProduct': 'Tariff',
+	'cabinet.school.coachCashSubmit': 'Cash received',
+	'cabinet.school.coachCashOk': 'Recorded. Waiting for the pupil to confirm.',
+	'cabinet.school.coachCashList': 'My cash sales',
+	'cabinet.school.coachCashDue': 'Deposit by {date}',
+	'cabinet.school.coachCashDeposit': 'I deposited to the federation',
+	'cabinet.school.coachCashDeposited': 'Marked as deposited. Waiting for admin.',
+	'cabinet.school.coachCashSettled': 'Settled',
+	'cabinet.school.coachCashAwaitConfirm': 'Waiting for pupil',
+	'cabinet.school.coachCashAwaitDeposit': 'Awaiting your deposit',
+	'cabinet.school.coachCashError.forbidden': 'Coach access required.',
+	'cabinet.school.coachCashError.pupil': 'Pupil not found.',
+	'cabinet.school.coachCashError.ready': 'Pupil is not ready for school yet.',
+	'cabinet.school.coachCashError.already': 'Pupil already has a pending or active package.',
+	'cabinet.school.coachCashError.product': 'Tariff unavailable.',
+	'cabinet.school.coachCashError.deposit': 'Could not mark the deposit.'
 } as const;

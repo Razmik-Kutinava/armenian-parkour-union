@@ -88,5 +88,31 @@ export const hyCabinetSchool = {
 	'cabinet.school.coach.error.tokenExpired': 'QR-ը ժամկետանց է — խնդրեք աշակերտին թարմացնել։',
 	'cabinet.school.coach.error.noBalance': 'Փաթեթ, փորձնական կամ open_free իրավունք չկա։',
 	'cabinet.school.coach.error.reason': 'Ընտրեք ձեռքով նշման պատճառը։',
-	'cabinet.school.coach.error.pupil': 'Աշակերտը չի գտնվել email-ով կամ id-ով։'
+	'cabinet.school.coach.error.pupil': 'Աշակերտը չի գտնվել email-ով կամ id-ով։',
+	'cabinet.school.cashTitle': 'Կանխիկ վճարում',
+	'cabinet.school.cashLead':
+		'Մարզիչը նշել է կանխիկ։ Հաստատեք, որ փոխանցել եք գումարը՝ փաթեթն ակտիվացնելու համար։',
+	'cabinet.school.cashConfirm': 'Ես վճարել եմ կանխիկ',
+	'cabinet.school.cashConfirmed': 'Կանխիկը հաստատված է։ Փաթեթն ակտիվ է։',
+	'cabinet.school.cashError': 'Չհաջողվեց հաստատել կանխիկ վճարումը։',
+	'cabinet.school.coachCashTitle': 'Կանխիկի ընդունում',
+	'cabinet.school.coachCashLead':
+		'Նշեք աշակերտի կանխիկը (ցանկացած պատրաստ դպրոցի հաշիվ)։ Փաթեթը կակտիվանա նրա հաստատումից հետո։',
+	'cabinet.school.coachCashPupil': 'Աշակերտի email',
+	'cabinet.school.coachCashProduct': 'Սակագին',
+	'cabinet.school.coachCashSubmit': 'Կանխիկը ստացված է',
+	'cabinet.school.coachCashOk': 'Գրանցված է։ Սպասում ենք աշակերտի հաստատմանը։',
+	'cabinet.school.coachCashList': 'Իմ կանխիկ վաճառքները',
+	'cabinet.school.coachCashDue': 'Վճարել մինչև {date}',
+	'cabinet.school.coachCashDeposit': 'Դրել եմ ֆեդերացիայի հաշվին',
+	'cabinet.school.coachCashDeposited': 'Նշված է։ Սպասում ենք ադմինին։',
+	'cabinet.school.coachCashSettled': 'Փակված',
+	'cabinet.school.coachCashAwaitConfirm': 'Սպասում ենք աշակերտին',
+	'cabinet.school.coachCashAwaitDeposit': 'Պետք է մուծել',
+	'cabinet.school.coachCashError.forbidden': 'Անհրաժեշտ է մարզչի մուտք։',
+	'cabinet.school.coachCashError.pupil': 'Աշակերտը չի գտնվել։',
+	'cabinet.school.coachCashError.ready': 'Աշակերտը դեռ պատրաստ չէ դպրոցին։',
+	'cabinet.school.coachCashError.already': 'Աշակերտն արդեն ունի pending կամ active փաթեթ։',
+	'cabinet.school.coachCashError.product': 'Սակագինը հասանելի չէ։',
+	'cabinet.school.coachCashError.deposit': 'Չհաջողվեց նշել մուծումը։'
 } as const;

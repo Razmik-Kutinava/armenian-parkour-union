@@ -6,6 +6,7 @@ import CalendarDays from '@lucide/svelte/icons/calendar-days';
 import Camera from '@lucide/svelte/icons/camera';
 import Clapperboard from '@lucide/svelte/icons/clapperboard';
 import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
+import Banknote from '@lucide/svelte/icons/banknote';
 import Coins from '@lucide/svelte/icons/coins';
 import CreditCard from '@lucide/svelte/icons/credit-card';
 import FileCheck from '@lucide/svelte/icons/file-check';
@@ -67,6 +68,7 @@ export const navIcons: Record<AdminIcon, LucideIcon> = {
 	schoolProducts: Package,
 	schoolGroups: Users,
 	schoolTemplates: CalendarClock,
+	schoolCash: Banknote,
 	settings: Settings,
 	audit: ScrollText,
 	roles: ShieldCheck

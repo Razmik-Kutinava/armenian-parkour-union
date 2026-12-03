@@ -978,6 +978,20 @@
 | confirmed_at | timestamptz null | |
 | created_at, updated_at | timestamptz | |
 
+### `school_cash_sales`
+Наличные через тренера (волна B, миграция `0022_school_cash`, откат `scripts/rollback/0022_down.sql`).
+| Поле | Тип | Описание |
+|---|---|---|
+| id | uuid PK | |
+| coach_user_id, pupil_user_id | uuid FK users | |
+| package_id, payment_id | uuid FK unique | пакет + `payments` (`provider = cash`) |
+| amount_minor, currency | снимок | |
+| token_hash, token_expires_at | confirm по ссылке | |
+| pupil_confirmed_at | timestamptz null | мэтчинг; тогда же payment `paid` / пакет `active` |
+| deposit_due_at | timestamptz null | +2 раб. дня Asia/Yerevan после confirm |
+| coach_deposited_at | timestamptz null | тренер «положил на счёт» |
+| admin_confirmed_at, admin_confirmed_by | settle админом | |
+
 Настройки горизонта слотов, TTL QR и т. п. — ключ `site_settings.school` (seed / админка, не колонки этой миграции).
 
 ## Карта связей

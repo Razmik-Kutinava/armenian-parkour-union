@@ -108,7 +108,10 @@ describe.skipIf(!testDbUrl)('school: confirmCashSale', () => {
 				.where(eq(schoolLedger.entryType, 'payment_confirmed'));
 			expect(ledger?.packageId).toBe(received.packageId);
 
-			expect(await confirmCashSale(tx, { token }, { now })).toEqual({ ok: false, reason: 'already' });
+			expect(await confirmCashSale(tx, { token }, { now })).toEqual({
+				ok: false,
+				reason: 'already'
+			});
 			expect(await confirmCashSale(tx, { userId: pupil.id }, { now })).toEqual({
 				ok: false,
 				reason: 'already'

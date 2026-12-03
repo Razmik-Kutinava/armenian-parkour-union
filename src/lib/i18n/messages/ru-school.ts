@@ -19,5 +19,15 @@ export const ruSchool = {
 		'Здравствуйте, {name}!\n\nСрок пакета школы паркура истёк, неиспользованные занятия сгорели. Купить новый: {url}',
 	'mail.school_trial_offer.subject': 'Продолжите с пакетом школы',
 	'mail.school_trial_offer.text':
-		'Здравствуйте, {name}!\n\nВы использовали пробное занятие. Выберите пакет, чтобы продолжить: {url}'
+		'Здравствуйте, {name}!\n\nВы использовали пробное занятие. Выберите пакет, чтобы продолжить: {url}',
+	'mail.school_cash_confirm.subject': 'Подтвердите оплату наличными: {product}',
+	'mail.school_cash_confirm.text':
+		'Тренер отметил оплату наличными за {product} ({amount}). Подтвердите, что вы передали деньги: {url}',
+	'school.cashConfirm.title': 'Подтверждение наличных',
+	'school.cashConfirm.ok': 'Спасибо. Пакет школы теперь активен.',
+	'school.cashConfirm.already': 'Эта оплата наличными уже подтверждена.',
+	'school.cashConfirm.invalid': 'Ссылка подтверждения недействительна.',
+	'school.cashConfirm.expired':
+		'Срок ссылки истёк. Попросите тренера оформить приём наличных снова.',
+	'school.cashConfirm.wrong_status': 'Эту оплату уже нельзя подтвердить.'
 };

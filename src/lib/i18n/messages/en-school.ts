@@ -20,5 +20,15 @@ export const enSchool = {
 		'Hello, {name}!\n\nYour parkour school package has ended and unused sessions expired. Buy a new package: {url}',
 	'mail.school_trial_offer.subject': 'Continue with a school package',
 	'mail.school_trial_offer.text':
-		'Hello, {name}!\n\nYou used your free trial session. Choose a package to keep training: {url}'
+		'Hello, {name}!\n\nYou used your free trial session. Choose a package to keep training: {url}',
+	'mail.school_cash_confirm.subject': 'Confirm cash payment for {product}',
+	'mail.school_cash_confirm.text':
+		'Your coach recorded a cash payment for {product} ({amount}). Confirm that you paid: {url}',
+	'school.cashConfirm.title': 'Confirm cash payment',
+	'school.cashConfirm.ok': 'Thank you. Your school package is now active.',
+	'school.cashConfirm.already': 'This cash payment was already confirmed.',
+	'school.cashConfirm.invalid': 'This confirmation link is invalid.',
+	'school.cashConfirm.expired':
+		'This confirmation link has expired. Ask your coach to record the payment again.',
+	'school.cashConfirm.wrong_status': 'This payment can no longer be confirmed.'
 };

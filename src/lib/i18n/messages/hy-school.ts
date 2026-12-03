@@ -19,5 +19,14 @@ export const hySchool = {
 		'Բարև, {name}։\n\nՊարկուրի դպրոցի փաթեթի ժամկետը լրացել է, չօգտագործված պարապմունքները այրվել են։ Գնել նորը՝ {url}',
 	'mail.school_trial_offer.subject': 'Շարունակեք դպրոցի փաթեթով',
 	'mail.school_trial_offer.text':
-		'Բարև, {name}։\n\nԴուք օգտագործել եք փորձնական պարապմունքը։ Ընտրեք փաթեթ՝ շարունակելու համար՝ {url}'
+		'Բարև, {name}։\n\nԴուք օգտագործել եք փորձնական պարապմունքը։ Ընտրեք փաթեթ՝ շարունակելու համար՝ {url}',
+	'mail.school_cash_confirm.subject': 'Հաստատեք կանխիկ վճարումը՝ {product}',
+	'mail.school_cash_confirm.text':
+		'Մարզիչը նշել է կանխիկ վճարում {product}-ի համար ({amount})։ Հաստատեք, որ փոխանցել եք գումարը՝ {url}',
+	'school.cashConfirm.title': 'Կանխիկի հաստատում',
+	'school.cashConfirm.ok': 'Շնորհակալություն։ Դպրոցի փաթեթն այժմ ակտիվ է։',
+	'school.cashConfirm.already': 'Այս կանխիկ վճարումն արդեն հաստատված է։',
+	'school.cashConfirm.invalid': 'Հաստատման հղումն անվավեր է։',
+	'school.cashConfirm.expired': 'Հղման ժամկետը լրացել է։ Խնդրեք մարզչին նորից գրանցել կանխիկը։',
+	'school.cashConfirm.wrong_status': 'Այս վճարումն այլևս հնարավոր չէ հաստատել։'
 };

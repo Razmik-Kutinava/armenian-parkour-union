@@ -2,7 +2,7 @@
 	import { currentLocale, localizePath, t } from '#lib/i18n/index.svelte.ts';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 
 	const when = (iso: string) =>
 		new Date(iso).toLocaleString(currentLocale(), {
@@ -32,6 +32,85 @@
 				{#each data.groups as group (group.id)}
 					<li class="rounded-md border border-line bg-surface px-4 py-3 text-ink-900">
 						{group.title}
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</section>
+
+	<section class="flex flex-col gap-3">
+		<h2 class="text-xl font-bold text-ink-900">{t('cabinet.school.coachCashTitle')}</h2>
+		<p class="text-ink-700">{t('cabinet.school.coachCashLead')}</p>
+		{#if form?.cashReceived}
+			<p role="status" class="text-ink-900">{t('cabinet.school.coachCashOk')}</p>
+		{/if}
+		{#if form?.cashDeposited}
+			<p role="status" class="text-ink-900">{t('cabinet.school.coachCashDeposited')}</p>
+		{/if}
+		{#if form?.cashError}
+			<p role="alert" class="text-ink-900">{t(form.cashError)}</p>
+		{/if}
+		<form
+			method="POST"
+			action="?/receiveCash"
+			class="flex flex-col gap-3 rounded-md border border-line bg-surface p-4"
+		>
+			<label class="flex flex-col gap-1 text-sm text-ink-900">
+				<span class="font-bold">{t('cabinet.school.coachCashPupil')}</span>
+				<input
+					name="pupilQuery"
+					type="email"
+					required
+					class="min-h-11 rounded-md border border-line bg-bg px-3 text-ink-900"
+				/>
+			</label>
+			<label class="flex flex-col gap-1 text-sm text-ink-900">
+				<span class="font-bold">{t('cabinet.school.coachCashProduct')}</span>
+				<select
+					name="productId"
+					required
+					class="min-h-11 rounded-md border border-line bg-bg px-3 text-ink-900"
+				>
+					{#each data.products as product (product.id)}
+						<option value={product.id}>{product.title} — {product.price}</option>
+					{/each}
+				</select>
+			</label>
+			<button
+				type="submit"
+				class="inline-flex min-h-11 items-center justify-center rounded-md bg-navy-900 px-4 font-bold text-surface"
+			>
+				{t('cabinet.school.coachCashSubmit')}
+			</button>
+		</form>
+		{#if data.sales.length > 0}
+			<h3 class="text-lg font-bold text-ink-900">{t('cabinet.school.coachCashList')}</h3>
+			<ul class="flex flex-col gap-3">
+				{#each data.sales as sale (sale.id)}
+					<li class="flex flex-col gap-2 rounded-md border border-line bg-surface p-4">
+						<p class="font-bold text-ink-900">{sale.pupil} · {sale.amount}</p>
+						{#if sale.awaitingPupil}
+							<p class="text-sm text-ink-700">{t('cabinet.school.coachCashAwaitConfirm')}</p>
+						{:else if sale.canDeposit}
+							{#if sale.dueAt}
+								<p class="text-sm text-ink-700">
+									{t('cabinet.school.coachCashDue', { date: when(sale.dueAt) })}
+								</p>
+							{/if}
+							<form method="POST" action="?/depositCash">
+								<input type="hidden" name="saleId" value={sale.id} />
+								<button
+									type="submit"
+									class="inline-flex min-h-11 items-center justify-center rounded-md border border-navy-900 px-4 font-bold text-navy-900"
+								>
+									{t('cabinet.school.coachCashDeposit')}
+								</button>
+							</form>
+						{:else if sale.deposited}
+							<p class="text-sm text-ink-700">{t('cabinet.school.coachCashDeposited')}</p>
+						{:else if sale.settled}
+							<p class="text-sm text-ink-700">{t('cabinet.school.coachCashSettled')}</p>
+						{/if}
 					</li>
 				{/each}
 			</ul>

@@ -87,5 +87,31 @@ export const ruCabinetSchool = {
 	'cabinet.school.coach.error.tokenExpired': 'QR истёк — попросите ученика обновить.',
 	'cabinet.school.coach.error.noBalance': 'Нет пакета, пробного или права open_free.',
 	'cabinet.school.coach.error.reason': 'Выберите причину ручной отметки.',
-	'cabinet.school.coach.error.pupil': 'Ученик не найден по email или id.'
+	'cabinet.school.coach.error.pupil': 'Ученик не найден по email или id.',
+	'cabinet.school.cashTitle': 'Оплата наличными',
+	'cabinet.school.cashLead':
+		'Тренер отметил наличные. Подтвердите, что передали деньги — пакет станет активным.',
+	'cabinet.school.cashConfirm': 'Я передал наличные',
+	'cabinet.school.cashConfirmed': 'Наличные подтверждены. Пакет активен.',
+	'cabinet.school.cashError': 'Не удалось подтвердить оплату наличными.',
+	'cabinet.school.coachCashTitle': 'Приём наличных',
+	'cabinet.school.coachCashLead':
+		'Отметьте наличные от ученика (любой готовый к школе). Пакет активируется после его подтверждения.',
+	'cabinet.school.coachCashPupil': 'Email ученика',
+	'cabinet.school.coachCashProduct': 'Тариф',
+	'cabinet.school.coachCashSubmit': 'Наличные получены',
+	'cabinet.school.coachCashOk': 'Записано. Ждём подтверждения ученика.',
+	'cabinet.school.coachCashList': 'Мои продажи наличными',
+	'cabinet.school.coachCashDue': 'Внести до {date}',
+	'cabinet.school.coachCashDeposit': 'Положил на счёт федерации',
+	'cabinet.school.coachCashDeposited': 'Отмечено. Ждём админа.',
+	'cabinet.school.coachCashSettled': 'Закрыто',
+	'cabinet.school.coachCashAwaitConfirm': 'Ждём ученика',
+	'cabinet.school.coachCashAwaitDeposit': 'Нужно внести',
+	'cabinet.school.coachCashError.forbidden': 'Нужен доступ тренера.',
+	'cabinet.school.coachCashError.pupil': 'Ученик не найден.',
+	'cabinet.school.coachCashError.ready': 'Ученик ещё не готов к школе.',
+	'cabinet.school.coachCashError.already': 'У ученика уже есть pending или active пакет.',
+	'cabinet.school.coachCashError.product': 'Тариф недоступен.',
+	'cabinet.school.coachCashError.deposit': 'Не удалось отметить внесение.'
 } as const;

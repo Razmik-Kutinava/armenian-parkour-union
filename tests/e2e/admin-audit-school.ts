@@ -120,6 +120,44 @@ export function schoolActions(
 				kind: 'regular',
 				status: 'draft'
 			});
+		},
+		'/admin/school/cash?/settle': async () => {
+			const tid = await trainerOnce();
+			const [pupil] = await sql`
+				insert into users (email, name, first_name, last_name, birth_date, email_verified)
+				values (${`e2e-cash-pupil-${crypto.randomUUID()}@example.com`}, 'Cash Pupil', 'Cash',
+					'Pupil', '2010-01-01', true)
+				returning id`;
+			const [product] = await sql`
+				insert into school_products
+					(code, kind, title, sessions_count, duration_days, amount_minor, currency, status)
+				values (${`e2e_c_${tag().replace(/-/g, '').slice(0, 8)}`}, 'single',
+					${sql.json({ en: 'Cash single' })}, 1, null, 3000, 'AMD', 'published')
+				returning id, amount_minor, currency, code, kind, title, sessions_count, duration_days`;
+			const providerPaymentId = crypto.randomUUID();
+			const [pay] = await sql`
+				insert into payments
+					(user_id, kind, status, amount_minor, currency, provider, provider_payment_id, paid_at)
+				values (${pupil.id}, 'school_package', 'paid', ${product.amount_minor}, ${product.currency},
+					'cash', ${providerPaymentId}, now())
+				returning id`;
+			const [pkg] = await sql`
+				insert into school_packages
+					(user_id, product_id, product_code, product_kind, product_title, sessions_count,
+					 duration_days, amount_minor, currency, status, remaining_sessions, payment_id,
+					 starts_at)
+				values (${pupil.id}, ${product.id}, ${product.code}, ${product.kind}, ${product.title},
+					${product.sessions_count}, ${product.duration_days}, ${product.amount_minor},
+					${product.currency}, 'active', ${product.sessions_count}, ${pay.id}, now())
+				returning id`;
+			const [sale] = await sql`
+				insert into school_cash_sales
+					(coach_user_id, pupil_user_id, package_id, payment_id, amount_minor, currency,
+					 token_hash, token_expires_at, pupil_confirmed_at, deposit_due_at, coach_deposited_at)
+				values (${tid}, ${pupil.id}, ${pkg.id}, ${pay.id}, ${product.amount_minor}, ${product.currency},
+					${crypto.randomUUID()}, now() + interval '7 days', now(), now() + interval '2 days', now())
+				returning id`;
+			await post('/admin/school/cash?/settle', { saleId: sale.id });
 		}
 	};
 }

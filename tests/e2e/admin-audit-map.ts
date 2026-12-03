@@ -141,7 +141,8 @@ export const ADMIN_AUDIT = {
 	'/admin/school/groups/new?/default': ['school_group.create'],
 	'/admin/school/groups/[id]?/update': ['school_group.update'],
 	'/admin/school/templates/new?/default': ['school_slot_template.create'],
-	'/admin/school/templates/[id]?/update': ['school_slot_template.update']
+	'/admin/school/templates/[id]?/update': ['school_slot_template.update'],
+	'/admin/school/cash?/settle': ['school_cash.settle']
 } as const;
 
 export type AdminAction = keyof typeof ADMIN_AUDIT;

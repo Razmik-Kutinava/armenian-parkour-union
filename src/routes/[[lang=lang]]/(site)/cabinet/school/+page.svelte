@@ -28,8 +28,31 @@
 			{t('cabinet.school.ordered')}
 		</p>
 	{/if}
+	{#if form?.cashConfirmed}
+		<p class="rounded-md bg-navy-100 px-3 py-2 text-ink-900" role="status">
+			{t('cabinet.school.cashConfirmed')}
+		</p>
+	{/if}
 	{#if form?.orderError}
 		<p class="text-error-fg" role="alert">{t(form.orderError)}</p>
+	{/if}
+	{#if form?.cashError}
+		<p class="text-error-fg" role="alert">{t('cabinet.school.cashError')}</p>
+	{/if}
+
+	{#if data.openCash}
+		<section class="flex flex-col gap-3 rounded-md border border-line bg-surface p-4">
+			<h2 class="text-xl font-bold text-ink-900">{t('cabinet.school.cashTitle')}</h2>
+			<p class="text-ink-700">{t('cabinet.school.cashLead')}</p>
+			<form method="POST" action="?/confirmCash">
+				<button
+					type="submit"
+					class="inline-flex min-h-11 items-center justify-center rounded-md bg-navy-900 px-4 font-bold text-surface"
+				>
+					{t('cabinet.school.cashConfirm')}
+				</button>
+			</form>
+		</section>
 	{/if}
 
 	{#if data.live}
