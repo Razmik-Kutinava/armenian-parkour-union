@@ -149,6 +149,46 @@ describe.skipIf(!testDbUrl)('school: check-in', () => {
 		});
 	});
 
+	it('refuses scan/manual without live cert or on another trainer slot', async () => {
+		await inRollback(async (tx) => {
+			const trainer = await coach(tx);
+			const s = await slot(tx, trainer.id);
+			const p = await pupil(tx);
+			await tx.insert(schoolTrials).values({
+				userId: p.id,
+				issuedAt: now,
+				expiresAt: new Date('2027-01-01T00:00:00Z')
+			});
+			const token = issuePupilQr(p.id, { secret: SECRET, ttlSeconds: 60, now }).token;
+
+			const noCert = await insertUser(tx, { emailVerified: true, role: 'member' });
+			const orphan = await slot(tx, noCert.id);
+			expect(
+				await checkInByToken(tx, { id: noCert.id, role: 'member' }, orphan.id, token, {
+					secret: SECRET,
+					now
+				})
+			).toEqual({ ok: false, reason: 'forbidden' });
+			expect(
+				await checkInManual(tx, { id: noCert.id, role: 'member' }, orphan.id, p.id, 'qr_failed', now)
+			).toEqual({ ok: false, reason: 'forbidden' });
+
+			const other = await coach(tx);
+			expect(
+				await checkInByToken(tx, { id: other.id, role: 'member' }, s.id, token, {
+					secret: SECRET,
+					now
+				})
+			).toEqual({ ok: false, reason: 'forbidden' });
+			expect(
+				await checkInManual(tx, { id: other.id, role: 'member' }, s.id, p.id, 'other', now)
+			).toEqual({ ok: false, reason: 'forbidden' });
+
+			const entries = await tx.select().from(schoolLedger).where(eq(schoolLedger.userId, p.id));
+			expect(entries).toHaveLength(0);
+		});
+	});
+
 	it('after trial_consumed mails package offer once (claim offer_mailed_at)', async () => {
 		await inRollback(async (tx) => {
 			const trainer = await coach(tx);
