@@ -1,9 +1,10 @@
 import { error, fail } from '@sveltejs/kit';
-import { BETTER_AUTH_SECRET } from '$app/env/private';
+import { BETTER_AUTH_SECRET, PUBLIC_SITE_URL } from '$app/env/private';
 import { pickLocalized, type LocalizedText } from '#lib/i18n/localized.ts';
 import type { MessageKey } from '#lib/i18n/translate.ts';
 import { requireUser } from '#lib/server/auth/guard.ts';
 import { db } from '#lib/server/db/index.ts';
+import { sendMail } from '#lib/server/mail/index.ts';
 import {
 	assertCoachSlot,
 	findCheckInPupil,
@@ -84,7 +85,7 @@ export const actions: Actions = {
 			{ id: user.id, role: user.role },
 			params.slotId,
 			token,
-			{ secret: BETTER_AUTH_SECRET }
+			{ secret: BETTER_AUTH_SECRET, send: sendMail, siteUrl: PUBLIC_SITE_URL }
 		);
 		if (!result.ok) return fail(400, { scanError: REFUSED[result.reason] ?? REFUSED.not_found });
 		return {
@@ -109,7 +110,9 @@ export const actions: Actions = {
 			{ id: user.id, role: user.role },
 			params.slotId,
 			pupil.id,
-			reason
+			reason,
+			new Date(),
+			{ send: sendMail, siteUrl: PUBLIC_SITE_URL }
 		);
 		if (!result.ok) return fail(400, { manualError: REFUSED[result.reason] ?? REFUSED.not_found });
 		return {

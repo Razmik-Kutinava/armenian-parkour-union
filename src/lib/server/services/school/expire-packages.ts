@@ -1,6 +1,10 @@
+import { and, eq, isNotNull, isNull, lte } from 'drizzle-orm';
 import type { LimitDb } from '../../auth/rate-limit';
 import type { Mail } from '../../mail/resend';
+import { schoolLedger, schoolPackages } from '../../db/schema/school-packages';
+import { users } from '../../db/schema/users';
 import { sendSchoolReminders } from './reminders';
+import { burnedLetter } from './school-mail';
 
 /* docs/10 § 5.2–5.4: daily burn + reminders (POST /api/cron/school). */
 
@@ -12,10 +16,80 @@ export type SchoolDailyDeps = {
 
 export type SchoolDailySummary = { burned: number; reminded: number };
 
-/** Stub [RED]: real burn lands in GREEN. */
+async function burnEnded(
+	db: LimitDb,
+	now: Date,
+	deps: Pick<SchoolDailyDeps, 'send' | 'siteUrl'>
+): Promise<number> {
+	const due = await db
+		.select({
+			id: schoolPackages.id,
+			userId: schoolPackages.userId,
+			remainingSessions: schoolPackages.remainingSessions,
+			email: users.email,
+			locale: users.locale,
+			firstName: users.firstName,
+			name: users.name
+		})
+		.from(schoolPackages)
+		.innerJoin(users, eq(users.id, schoolPackages.userId))
+		.where(
+			and(
+				eq(schoolPackages.status, 'active'),
+				isNotNull(schoolPackages.endsAt),
+				lte(schoolPackages.endsAt, now),
+				eq(users.status, 'active'),
+				isNull(users.deletedAt)
+			)
+		);
+
+	let burned = 0;
+	for (const row of due) {
+		const outcome = await db.transaction(async (tx) => {
+			const [claimed] = await tx
+				.update(schoolPackages)
+				.set({ status: 'expired', remainingSessions: 0 })
+				.where(and(eq(schoolPackages.id, row.id), eq(schoolPackages.status, 'active')))
+				.returning({ id: schoolPackages.id });
+			if (!claimed) return null;
+			const delta = -row.remainingSessions;
+			await tx.insert(schoolLedger).values({
+				userId: row.userId,
+				entryType: 'package_burn',
+				deltaSessions: delta,
+				packageId: row.id,
+				createdBy: null
+			});
+			return delta;
+		});
+		if (outcome === null) continue;
+		burned += 1;
+		try {
+			await deps.send(
+				burnedLetter(
+					{
+						email: row.email,
+						locale: row.locale,
+						firstName: row.firstName,
+						name: row.name
+					},
+					deps.siteUrl
+				)
+			);
+		} catch (error) {
+			console.error(`school package ${row.id}: burn letter not sent`, error);
+		}
+	}
+	return burned;
+}
+
+/** Once a day (`POST /api/cron/school`); safe to run again. */
 export async function runSchoolDaily(
-	_db: LimitDb,
-	_deps: SchoolDailyDeps
+	db: LimitDb,
+	deps: SchoolDailyDeps
 ): Promise<SchoolDailySummary> {
-	return { burned: 0, reminded: await sendSchoolReminders(_db, _deps.now ?? new Date(), _deps) };
+	const now = deps.now ?? new Date();
+	const burned = await burnEnded(db, now, deps);
+	const reminded = await sendSchoolReminders(db, now, deps);
+	return { burned, reminded };
 }

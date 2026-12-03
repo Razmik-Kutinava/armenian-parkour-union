@@ -8,5 +8,17 @@ export const enSchool = {
 		'This confirmation link has expired. Ask the pupil to request a new one.',
 	'mail.school_guardian.subject': 'Confirm school access for {name}',
 	'mail.school_guardian.text':
-		'{name} registered for the parkour school. Open this link to confirm as parent or guardian: {url}'
+		'{name} registered for the parkour school. Open this link to confirm as parent or guardian: {url}',
+	'mail.school_remaining2.subject': 'Two school sessions left',
+	'mail.school_remaining2.text':
+		'Hello, {name}!\n\nYou have 2 sessions left on your parkour school package. Buy a new one when you are ready: {url}',
+	'mail.school_ends_soon.subject': 'Your school package ends on {date}',
+	'mail.school_ends_soon.text':
+		'Hello, {name}!\n\nYour parkour school package ends on {date}. Unused sessions will expire. Renew here: {url}',
+	'mail.school_burned.subject': 'Your school package has expired',
+	'mail.school_burned.text':
+		'Hello, {name}!\n\nYour parkour school package has ended and unused sessions expired. Buy a new package: {url}',
+	'mail.school_trial_offer.subject': 'Continue with a school package',
+	'mail.school_trial_offer.text':
+		'Hello, {name}!\n\nYou used your free trial session. Choose a package to keep training: {url}'
 };

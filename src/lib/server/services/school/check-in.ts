@@ -5,6 +5,7 @@ import { schoolSlots } from '../../db/schema/school-schedule';
 import { isUuid } from '../users/target';
 import { assertCoachSlot, type CoachActor } from './coach-access';
 import { verifyPupilQr } from './pupil-qr';
+import { mailTrialOffer, type TrialOfferMailDeps } from './trial-offer';
 
 /* docs/10 § 8.3–8.4: one debit per pupil/slot; repeat → attend_repeat. */
 
@@ -59,7 +60,8 @@ async function debitPupil(
 	pupilId: string,
 	mode: 'scan' | 'manual',
 	reason: ManualReason | null,
-	now: Date
+	now: Date,
+	mail?: TrialOfferMailDeps
 ): Promise<CheckInOk | CheckInFail> {
 	const access = await assertCoachSlot(db, actor, slotId, now);
 	if (!access.ok) return access;
@@ -134,6 +136,7 @@ async function debitPupil(
 			createdBy: actor.id,
 			comment: mode === 'manual' ? reason : null
 		});
+		await mailTrialOffer(db, trial.id, pupilId, now, mail);
 		return { ok: true, kind: 'trial_consumed', remainingSessions: 0, repeated: false };
 	}
 
@@ -152,25 +155,23 @@ async function debitPupil(
 	return { ok: false, reason: 'no_balance' };
 }
 
+export type CheckInMailDeps = TrialOfferMailDeps;
+
 export async function checkInByToken(
 	db: LimitDb,
 	actor: CoachActor,
 	slotId: string,
 	token: string,
-	opts: { secret: string; now?: Date }
+	opts: { secret: string; now?: Date } & Partial<CheckInMailDeps>
 ): Promise<CheckInOk | CheckInFail> {
 	const now = opts.now ?? new Date();
 	const verified = verifyPupilQr(token, { secret: opts.secret, now });
 	if (!verified.ok) {
 		return { ok: false, reason: verified.reason === 'expired' ? 'expired_token' : 'invalid_token' };
 	}
-	return debitPupil(db, actor, slotId, verified.userId, 'scan', null, now);
+	const mail = opts.send ? { send: opts.send, siteUrl: opts.siteUrl } : undefined;
+	return debitPupil(db, actor, slotId, verified.userId, 'scan', null, now, mail);
 }
-
-export type CheckInMailDeps = {
-	send: (mail: { to: string; subject: string; text: string }) => Promise<void>;
-	siteUrl: string | undefined;
-};
 
 export async function checkInManual(
 	db: LimitDb,
@@ -179,7 +180,7 @@ export async function checkInManual(
 	pupilId: string,
 	reason: ManualReason,
 	now = new Date(),
-	_mail?: CheckInMailDeps
+	mail?: CheckInMailDeps
 ): Promise<CheckInOk | CheckInFail> {
-	return debitPupil(db, actor, slotId, pupilId, 'manual', reason, now);
+	return debitPupil(db, actor, slotId, pupilId, 'manual', reason, now, mail);
 }

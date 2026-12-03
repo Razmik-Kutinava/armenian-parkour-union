@@ -60,11 +60,11 @@
 
 Откат: `DROP COLUMN` этих четырёх (`scripts/rollback/0021_down.sql`). Данных не удаляет. Enum/`package_burn` уже есть в `0020`.
 
-**Ждём «go» владельца до RED.**
+**«go» получен** — применена на `parkour_dev`.
 
 ## Фазы
 
 - [x] SPEC
-- [ ] RED (после «go» на миграцию)
-- [ ] GREEN
+- [x] RED `ad172f5`
+- [x] GREEN
 - [ ] REVIEW (этапа / волны — позже)

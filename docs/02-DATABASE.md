@@ -935,6 +935,7 @@
 | remaining_sessions | smallint ≥ 0 | |
 | starts_at, ends_at | timestamptz null | ставятся при активации |
 | payment_id | uuid FK payments null | |
+| reminded_remaining_2_at, reminded_14_at, reminded_3_at | timestamptz null | отметки писем-напоминаний (0021) |
 | created_at, updated_at | timestamptz | |
 
 Ограничения: unique(`user_id`) where `status in ('pending','active')` — не больше одного живого пакета.
@@ -948,6 +949,7 @@
 | issued_at, expires_at | timestamptz | check `expires_at >= issued_at` |
 | consumed_at | timestamptz null | |
 | consumed_slot_id | uuid FK school_slots null | |
+| offer_mailed_at | timestamptz null | письмо после списания пробного (0021) |
 | created_at, updated_at | timestamptz | |
 
 ### `school_ledger`
