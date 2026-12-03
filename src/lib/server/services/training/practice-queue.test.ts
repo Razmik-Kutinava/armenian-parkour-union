@@ -34,7 +34,9 @@ describe.skipIf(!testDbUrl)('training practice: the review queue', () => {
 			expect(await ids({ ...base, courseId: a.course.id })).toEqual([newer]);
 			expect(await ids({ ...base, taskId: b.tasks[1] })).toEqual([older]);
 			expect(await ids({ ...base, status: 'rejected' })).toEqual([done]);
-			expect(await ids({ ...base, status: 'all' })).toEqual([done, older, newer]);
+			/* status=all without course hits the global page — shared DB may push ours off page 1. */
+			expect(await ids({ ...base, status: 'all', courseId: a.course.id })).toEqual([done, newer]);
+			expect(await ids({ ...base, status: 'all', courseId: b.course.id })).toEqual([older]);
 			const row = (await listPractice(tx, { ...base, courseId: a.course.id })).rows[0];
 			expect(row).toMatchObject({
 				userId: a.member.id,
