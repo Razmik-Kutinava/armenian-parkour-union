@@ -1,7 +1,6 @@
 import { error, fail } from '@sveltejs/kit';
 import { formatPrice } from '#lib/money.ts';
-import { requireUser } from '#lib/server/auth/guard.ts';
-import { roleCan } from '#lib/server/auth/permissions.ts';
+import { requirePermission } from '#lib/server/auth/guard.ts';
 import { db } from '#lib/server/db/index.ts';
 import {
 	confirmCashSettled,
@@ -13,9 +12,8 @@ import type { Actions, PageServerLoad } from './$types';
 /* 11.10 settle; 11.11 overdue open deposits list. */
 
 export const load: PageServerLoad = async ({ locals, setHeaders }) => {
-	const user = requireUser(locals.user);
+	requirePermission(locals.user, 'school.manage');
 	setHeaders({ 'cache-control': 'no-store' });
-	if (!roleCan(user.role, 'school.manage')) error(403, 'Forbidden');
 	const [rows, open] = await Promise.all([listOpenCashSettlements(db), listOpenCashDeposits(db)]);
 	return {
 		rows: rows.map((r) => ({
@@ -38,12 +36,16 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 
 export const actions: Actions = {
 	settle: async ({ request, locals, getClientAddress }) => {
-		const user = requireUser(locals.user);
+		const user = requirePermission(locals.user, 'school.manage');
 		const saleId = String((await request.formData()).get('saleId') ?? '');
 		const result = await confirmCashSettled(db, { id: user.id, role: user.role }, saleId, {
 			ip: getClientAddress()
 		});
-		if (!result.ok) return fail(400, { error: true as const });
+		if (!result.ok) {
+			if (result.reason === 'forbidden') error(403, 'Forbidden');
+			if (result.reason === 'not_found') error(404, 'Not found');
+			return fail(400, { error: true as const });
+		}
 		return { settled: true as const };
 	}
 };
