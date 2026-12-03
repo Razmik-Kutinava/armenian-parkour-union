@@ -14,7 +14,7 @@
 |---|---|
 | Текущий этап | 11 — волна A (REVIEW); 3.13 VPOS ждёт банк |
 | Последнее обновление | 2026-12-03, REVIEW волны A этапа 11 |
-| База REVIEW этапа | (обновить на HEAD после коммита REVIEW) |
+| База REVIEW этапа | `da365f7` (после REVIEW волны A) |
 | Ветка | `master` |
 | Адрес сайта | https://parkour.am |
 | Последний `/trim` | 2026-12-03 |
@@ -52,7 +52,7 @@
 
 ## Сделано (последние 5)
 
-- 2026-12-03 | REVIEW волны A этапа 11 (11.0–11.9, `d70edf9..HEAD`) | общее ревью без bugbot/security; crit-audit CLEAN; зона school 37/37; practice-queue тест page-all | см. HEAD
+- 2026-12-03 | REVIEW волны A этапа 11 (11.0–11.9, `d70edf9..HEAD`) | общее ревью без bugbot/security; crit-audit CLEAN; зона school PASS; practice-queue flake | `da365f7` |
 - 2026-12-03 | 11.9 права зоны | coach/membership/ledger tests; e2e home | `f1229df` / `e59e9fd`
 - 2026-12-03 | 11.8 главная школа | HomeSchool + тарифы; fest hero снят | `2f7e4e2`
 - 2026-12-03 | 11.7 сгорание/письма | `0021`, cron/school, trial offer | `a852fab`

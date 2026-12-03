@@ -12,4 +12,4 @@
 - 2026-12-03 | 11.7 сгорание/письма | `0021_school_reminders`, cron/school, trial offer | `a852fab`
 - 2026-12-03 | 11.8 главная | HomeSchool + тарифы сверху, fest hero снят | `2f7e4e2`
 - 2026-12-03 | 11.9 права зоны | coach gate, без членства, ledger append-only; e2e home | `f1229df` / `e59e9fd`
-- 2026-12-03 | REVIEW волны A (11.0–11.9, `d70edf9..HEAD`) | общее ревью без bugbot/security (просьба владельца); crit-audit CLEAN; субагенты не звали | см. коммит REVIEW
+- 2026-12-03 | REVIEW волны A (11.0–11.9, `d70edf9..HEAD`) | общее ревью без bugbot/security (просьба владельца); crit-audit CLEAN; субагенты не звали | `da365f7`
