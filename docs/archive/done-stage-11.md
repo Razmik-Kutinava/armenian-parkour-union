@@ -15,4 +15,4 @@
 - 2026-12-03 | REVIEW волны A (11.0–11.9, `d70edf9..HEAD`) | общее ревью без bugbot/security (просьба владельца); crit-audit CLEAN; субагенты не звали | `da365f7`
 - 2026-12-03 | 11.10 наличные | `0022_school_cash`, receive→confirm→deposit→settle | `59479ef`
 - 2026-12-03 | 11.11 стопер/лестница | `0023`, remind/escalate, cash/scan hold | `034ea66` (+ settle auth `3d269fd`)
-- 2026-12-04 | REVIEW волны B (11.10–11.11, `79bedc6..HEAD`) | без bugbot/security (просьба владельца); crit-audit CLEAN | (хеш REVIEW-коммита)
+- 2026-12-04 | REVIEW волны B (11.10–11.11, `79bedc6..HEAD`) | без bugbot/security (просьба владельца); crit-audit CLEAN | `5a27b01` |
