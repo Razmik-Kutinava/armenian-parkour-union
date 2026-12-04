@@ -100,9 +100,7 @@ describe.skipIf(!testDbUrl)('sendSchoolMarketing', () => {
 			const [entry] = await tx
 				.select()
 				.from(auditLog)
-				.where(
-					and(eq(auditLog.actorId, admin.id), eq(auditLog.action, 'school_marketing.send'))
-				);
+				.where(and(eq(auditLog.actorId, admin.id), eq(auditLog.action, 'school_marketing.send')));
 			expect(entry).toMatchObject({
 				entityType: 'school_funnel',
 				entityId: null,
