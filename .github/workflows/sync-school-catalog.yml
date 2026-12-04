@@ -20,6 +20,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx tsx scripts/sync-school-catalog.ts
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Sync via Fly app DATABASE_URL (parkour_app, not backup_reader)
         env:
-          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          URL=$(flyctl ssh console -a parkour-am -C 'printenv DATABASE_URL')
+          DATABASE_URL="$URL" npx tsx scripts/sync-school-catalog.ts

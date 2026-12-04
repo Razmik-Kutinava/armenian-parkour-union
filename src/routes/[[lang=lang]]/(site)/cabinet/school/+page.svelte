@@ -9,9 +9,11 @@
 	import SchoolSlots from './SchoolSlots.svelte';
 
 	let { data, form }: PageProps = $props();
-	const canBuy = $derived(data.ready === 'ok' && (!data.live || data.live.status === 'pending'));
+	const canBuy = $derived(data.ready === 'ok' && data.live?.status !== 'active');
 	const canAct = $derived(data.ready === 'ok');
 	const focusProduct = $derived(page.url.searchParams.get('product'));
+	const buyDisabled = (productId: string) =>
+		!canBuy || (data.live?.status === 'pending' && data.live.productId !== productId);
 </script>
 
 <svelte:head>
@@ -139,7 +141,7 @@
 								<button
 									type="submit"
 									class="min-h-11 rounded-md bg-navy-900 px-4 font-bold text-surface disabled:opacity-50"
-									disabled={!canBuy || data.live?.status === 'active'}
+									disabled={buyDisabled(product.id)}
 								>
 									{t('cabinet.school.buyTransfer')}
 								</button>
