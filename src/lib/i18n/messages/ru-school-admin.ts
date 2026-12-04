@@ -34,6 +34,8 @@ export const ruSchoolAdmin: Record<keyof typeof enSchoolAdmin, string> = {
 	'school.payout.paid': 'Отметить оплаченным',
 	'school.payout.cancel': 'Отменить',
 	'school.payout.error': 'Не удалось обновить выплату.',
+	'school.payout.errorCashHold':
+		'У тренера просроченные наличные — подтверждение и выплата заблокированы, пока долг не закрыт.',
 	'school.pkg.email': 'Email ученика',
 	'school.pkg.search': 'Найти пакет',
 	'school.pkg.notFound': 'Нет pending/active/exhausted пакета для этого email.',

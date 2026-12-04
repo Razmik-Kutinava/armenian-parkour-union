@@ -35,6 +35,8 @@ export const hySchoolAdmin: Record<keyof typeof enSchoolAdmin, string> = {
 	'school.payout.paid': 'Նշել վճարված',
 	'school.payout.cancel': 'Չեղարկել',
 	'school.payout.error': 'Չհաջողվեց թարմացնել վճարումը։',
+	'school.payout.errorCashHold':
+		'Մարզիչը ունի ժամկետանց կանխիկ — հաստատումը և վճարումը արգելափակված են, մինչև պարտքը չփակվի։',
 	'school.pkg.email': 'Աշակերտի email',
 	'school.pkg.search': 'Գտնել փաթեթ',
 	'school.pkg.notFound': 'Այս email-ի համար pending/active/exhausted փաթեթ չկա։',

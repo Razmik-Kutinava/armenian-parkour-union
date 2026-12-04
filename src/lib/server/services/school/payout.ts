@@ -5,14 +5,22 @@ import { schoolCashSales } from '../../db/schema/school-cash';
 import { schoolPayouts, schoolPayoutWithholds } from '../../db/schema/school-payouts';
 import { writeAudit } from '../audit';
 import { isUuid, type Actor } from '../users/target';
+import { getCoachCashRestriction } from './cash-stopper';
 import { computePayoutAmounts } from './payout-calc';
 import { isYmd } from './yerevan-period';
 
-/* 11.13: draft → confirm → paid (+ cancel); coach read-own. */
+/* 11.13: draft → confirm → paid (+ cancel); coach read-own.
+ * 11.15b: confirm/paid refused while coach cashBlocked. */
 
 export type DraftInput = { coachUserId: string; periodFrom: string; periodTo: string };
 export type PayoutFail =
-	'forbidden' | 'invalid' | 'not_found' | 'no_rate' | 'bad_status' | 'exists';
+	| 'forbidden'
+	| 'invalid'
+	| 'not_found'
+	| 'no_rate'
+	| 'bad_status'
+	| 'exists'
+	| 'cash_hold';
 export type PayoutResult = { ok: true; id: string } | { ok: false; reason: PayoutFail };
 export type OkOnly = { ok: true } | { ok: false; reason: PayoutFail };
 
@@ -87,6 +95,8 @@ export async function confirmPayout(
 			.for('update');
 		if (!row) return { ok: false, reason: 'not_found' };
 		if (row.status !== 'draft') return { ok: false, reason: 'bad_status' };
+		const hold = await getCoachCashRestriction(tx, row.coachUserId, now);
+		if (hold.cashBlocked) return { ok: false, reason: 'cash_hold' };
 
 		const snap = row.ratesSnapshot as { cashSaleIds?: string[] };
 		const ids = snap.cashSaleIds ?? [];
@@ -139,6 +149,8 @@ export async function markPayoutPaid(
 			.for('update');
 		if (!row) return { ok: false, reason: 'not_found' };
 		if (row.status !== 'confirmed') return { ok: false, reason: 'bad_status' };
+		const hold = await getCoachCashRestriction(tx, row.coachUserId, now);
+		if (hold.cashBlocked) return { ok: false, reason: 'cash_hold' };
 		await tx
 			.update(schoolPayouts)
 			.set({ status: 'paid', paidAt: now, paidBy: actor.id })

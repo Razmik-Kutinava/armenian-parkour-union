@@ -12,7 +12,9 @@
 	{#if form?.saved || form?.drafted}
 		<p role="status">{t('school.saved')}</p>
 	{/if}
-	{#if form?.error}
+	{#if form?.error === 'cash_hold'}
+		<p role="alert">{t('school.payout.errorCashHold')}</p>
+	{:else if form?.error}
 		<p role="alert">{t('school.payout.error')}</p>
 	{/if}
 

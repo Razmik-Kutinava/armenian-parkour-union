@@ -34,6 +34,8 @@ export const enSchoolAdmin = {
 	'school.payout.paid': 'Mark paid',
 	'school.payout.cancel': 'Cancel',
 	'school.payout.error': 'Could not update this payout.',
+	'school.payout.errorCashHold':
+		'This coach has overdue cash — confirm and pay are blocked until the debt is cleared.',
 	'school.pkg.email': 'Pupil email',
 	'school.pkg.search': 'Find package',
 	'school.pkg.notFound': 'No pending, active, or exhausted package for this email.',

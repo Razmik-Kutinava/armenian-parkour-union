@@ -324,4 +324,54 @@ describe.skipIf(!testDbUrl)('school: payouts', () => {
 			expect(row.status).toBe('cancelled');
 		});
 	});
+
+	it('11.15b: confirm/paid refuse while overdue cash; ok after deposit', async () => {
+		await inRollback(async (tx) => {
+			const admin = await insertUser(tx, { role: 'admin', emailVerified: true });
+			const { coach } = await coachFixture(tx);
+			await setCoachRateVersion(
+				tx,
+				{ id: admin.id, role: 'admin' },
+				{ coachUserId: coach.id, amountMinor: 1000, currency: 'AMD', validFrom: '2026-01-01' },
+				{ ip: null }
+			);
+			const sale = await unsettledCash(tx, coach.id, 15_000);
+			const dueAt = new Date(sale.depositDueAt!.getTime());
+			await tx
+				.update(schoolCashSales)
+				.set({ depositDueAt: new Date(dueAt.getTime() - 86_400_000) })
+				.where(eq(schoolCashSales.id, sale.id));
+
+			const drafted = await draftPayout(
+				tx,
+				{ id: admin.id, role: 'admin' },
+				{ coachUserId: coach.id, periodFrom: '2026-11-01', periodTo: '2026-11-30' },
+				{ ip: null }
+			);
+			if (!drafted.ok) throw new Error('draft');
+			expect(
+				await confirmPayout(tx, { id: admin.id, role: 'admin' }, drafted.id, {
+					ip: null,
+					now: dueAt
+				})
+			).toEqual({ ok: false, reason: 'cash_hold' });
+
+			await tx
+				.update(schoolCashSales)
+				.set({ coachDepositedAt: dueAt })
+				.where(eq(schoolCashSales.id, sale.id));
+			expect(
+				await confirmPayout(tx, { id: admin.id, role: 'admin' }, drafted.id, {
+					ip: null,
+					now: dueAt
+				})
+			).toEqual({ ok: true });
+			expect(
+				await markPayoutPaid(tx, { id: admin.id, role: 'admin' }, drafted.id, {
+					ip: null,
+					now: dueAt
+				})
+			).toEqual({ ok: true });
+		});
+	});
 });
