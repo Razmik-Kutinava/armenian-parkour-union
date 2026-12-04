@@ -5,10 +5,11 @@ import { schoolCashSales } from '../../db/schema/school-cash';
 import { schoolLedger } from '../../db/schema/school-packages';
 import { schoolSlots } from '../../db/schema/school-schedule';
 import { coachRateOnDate } from './coach-rates';
+import { sumAdjustments, type ManualAdjustment } from './payout-adjustments';
 import { taxesOnDate } from './tax-rates';
 import { yerevanEndExclusive, yerevanStart } from './yerevan-period';
 
-/* 11.13: sessions × rate − taxes − unsettled cash. */
+/* 11.13: sessions × rate − taxes − unsettled cash (+ optional manual lines). */
 
 const SESSION_TYPES = ['session_scan', 'session_manual'] as const;
 const ledgerRev = alias(schoolLedger, 'school_ledger_rev');
@@ -63,24 +64,31 @@ export async function computePayoutAmounts(
 	db: LimitDb,
 	coachUserId: string,
 	periodFrom: string,
-	periodTo: string
+	periodTo: string,
+	manual: ManualAdjustment[] = []
 ) {
 	const rate = await coachRateOnDate(db, coachUserId, periodTo);
 	if (!rate) return null;
 	const sessionsCount = await countCoachSessions(db, coachUserId, periodFrom, periodTo);
 	const grossMinor = sessionsCount * rate.amountMinor;
 	const taxes = await taxesOnDate(db, periodTo);
-	const taxMinor = taxes.reduce((sum, t) => sum + Math.floor((grossMinor * t.rateBps) / 10_000), 0);
+	const autoTax = taxes.reduce((sum, t) => sum + Math.floor((grossMinor * t.rateBps) / 10_000), 0);
 	const cash = await unsettledCashSales(db, coachUserId);
-	const withholdMinor = cash.reduce((s, c) => s + c.amountMinor, 0);
-	const netMinor = Math.max(0, grossMinor - taxMinor - withholdMinor);
+	const autoWithhold = cash.reduce((s, c) => s + c.amountMinor, 0);
+	const manualSums = sumAdjustments(manual);
+	const taxMinor = autoTax + manualSums.tax;
+	const withholdMinor = autoWithhold + manualSums.withhold;
+	const otherMinor = manualSums.other;
+	const netMinor = Math.max(0, grossMinor - taxMinor - withholdMinor - otherMinor);
 	return {
 		rate,
 		sessionsCount,
 		grossMinor,
 		taxMinor,
 		withholdMinor,
+		otherMinor,
 		netMinor,
+		manualAdjustments: manual,
 		taxes,
 		cash,
 		ratesSnapshot: {
@@ -95,7 +103,8 @@ export async function computePayoutAmounts(
 				rateBps: t.rateBps,
 				validFrom: t.validFrom
 			})),
-			cashSaleIds: cash.map((c) => c.id)
+			cashSaleIds: cash.map((c) => c.id),
+			manualAdjustments: manual
 		}
 	};
 }

@@ -13,7 +13,7 @@
 | Параметр | Значение |
 |---|---|
 | Текущий этап | 11 — F 11.15a–e GREEN |
-| Последнее обновление | 2026-12-04, каталог школы 4 тарифа (dev sync) |
+| Последнее обновление | 2026-12-04, payout manual adjustments GREEN |
 | База REVIEW этапа | `903a762` (после REVIEW волны B + CI) |
 | Ветка | `master` |
 | Адрес сайта | https://parkour.am |
@@ -38,8 +38,8 @@
 
 ## В работе
 
-- Каталог школы 4 тарифа + клик карточек — код готов, `parkour_dev` sync OK; **prod** sync после `fly` / `PROD_DATABASE_URL`.
-- Далее: ручные корректировки выплат.
+- A каталог: `fb200b8`, `parkour_dev` sync OK; **prod** sync — нужен `fly` / `PROD_DATABASE_URL`.
+- B выплаты manual adjustments — GREEN (push); `0027` на dev.
 
 ## Открытые вопросы (этап 11 и хвосты)
 

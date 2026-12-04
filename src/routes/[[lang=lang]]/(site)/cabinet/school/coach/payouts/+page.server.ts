@@ -23,6 +23,7 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 			gross: formatPrice(p.grossMinor, p.currency, locals.locale),
 			tax: formatPrice(p.taxMinor, p.currency, locals.locale),
 			withhold: formatPrice(p.withholdMinor, p.currency, locals.locale),
+			other: formatPrice(p.otherMinor, p.currency, locals.locale),
 			net: formatPrice(p.netMinor, p.currency, locals.locale)
 		}))
 	};

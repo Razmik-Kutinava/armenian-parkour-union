@@ -4,6 +4,7 @@ import { requirePermission } from '#lib/server/auth/guard.ts';
 import { db } from '#lib/server/db/index.ts';
 import { listLiveTrainers } from '#lib/server/services/school/live-trainers.ts';
 import { listCoachRates, setCoachRateVersion } from '#lib/server/services/school/coach-rates.ts';
+import { adjustmentsFromForm } from '#lib/server/services/school/payout-adjustments.ts';
 import {
 	cancelPayout,
 	confirmPayout,
@@ -13,7 +14,7 @@ import {
 } from '#lib/server/services/school/payout.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-/* 11.13: coach rates + draft/confirm/paid payouts. */
+/* 11.13: coach rates + draft/confirm/paid payouts; manual adjustment lines on draft. */
 
 export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 	requirePermission(locals.user, 'school.manage');
@@ -36,7 +37,13 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 			gross: formatPrice(p.grossMinor, p.currency, locals.locale),
 			tax: formatPrice(p.taxMinor, p.currency, locals.locale),
 			withhold: formatPrice(p.withholdMinor, p.currency, locals.locale),
-			net: formatPrice(p.netMinor, p.currency, locals.locale)
+			other: formatPrice(p.otherMinor, p.currency, locals.locale),
+			net: formatPrice(p.netMinor, p.currency, locals.locale),
+			manualAdjustments: p.manualAdjustments as {
+				kind: string;
+				amountMinor: number;
+				comment: string;
+			}[]
 		}))
 	};
 };
@@ -62,13 +69,16 @@ export const actions: Actions = {
 	draft: async ({ request, locals, getClientAddress }) => {
 		const user = requirePermission(locals.user, 'school.manage');
 		const form = await request.formData();
+		const manual = adjustmentsFromForm(form);
+		if (!manual) return fail(400, { error: 'invalid' });
 		const result = await draftPayout(
 			db,
 			{ id: user.id, role: user.role },
 			{
 				coachUserId: String(form.get('coachUserId') ?? ''),
 				periodFrom: String(form.get('periodFrom') ?? '').trim(),
-				periodTo: String(form.get('periodTo') ?? '').trim()
+				periodTo: String(form.get('periodTo') ?? '').trim(),
+				manualAdjustments: manual
 			},
 			{ ip: getClientAddress() }
 		);

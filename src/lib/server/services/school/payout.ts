@@ -6,70 +6,25 @@ import { schoolPayouts, schoolPayoutWithholds } from '../../db/schema/school-pay
 import { writeAudit } from '../audit';
 import { isUuid, type Actor } from '../users/target';
 import { getCoachCashRestriction } from './cash-stopper';
-import { computePayoutAmounts } from './payout-calc';
-import { isYmd } from './yerevan-period';
 
-/* 11.13: draft → confirm → paid (+ cancel); coach read-own.
+export type { DraftInput } from './payout-draft';
+export { draftPayout } from './payout-draft';
+
+/* 11.13: confirm → paid (+ cancel); coach read-own.
  * 11.15b: confirm/paid refused while coach cashBlocked. */
 
-export type DraftInput = { coachUserId: string; periodFrom: string; periodTo: string };
 export type PayoutFail =
-	'forbidden' | 'invalid' | 'not_found' | 'no_rate' | 'bad_status' | 'exists' | 'cash_hold';
+	| 'forbidden'
+	| 'invalid'
+	| 'not_found'
+	| 'no_rate'
+	| 'bad_status'
+	| 'exists'
+	| 'cash_hold';
 export type PayoutResult = { ok: true; id: string } | { ok: false; reason: PayoutFail };
 export type OkOnly = { ok: true } | { ok: false; reason: PayoutFail };
 
 const canManage = (actor: Actor) => roleCan(actor.role, 'school.manage');
-
-export async function draftPayout(
-	db: LimitDb,
-	actor: Actor,
-	input: DraftInput,
-	deps: { ip: string | null }
-): Promise<PayoutResult> {
-	if (!canManage(actor) || !isUuid(actor.id)) return { ok: false, reason: 'forbidden' };
-	if (!isUuid(input.coachUserId) || !isYmd(input.periodFrom) || !isYmd(input.periodTo)) {
-		return { ok: false, reason: 'invalid' };
-	}
-	if (input.periodTo < input.periodFrom) return { ok: false, reason: 'invalid' };
-
-	const calc = await computePayoutAmounts(db, input.coachUserId, input.periodFrom, input.periodTo);
-	if (!calc) return { ok: false, reason: 'no_rate' };
-
-	return db.transaction(async (tx): Promise<PayoutResult> => {
-		const [row] = await tx
-			.insert(schoolPayouts)
-			.values({
-				coachUserId: input.coachUserId,
-				periodFrom: input.periodFrom,
-				periodTo: input.periodTo,
-				status: 'draft',
-				sessionsCount: calc.sessionsCount,
-				grossMinor: calc.grossMinor,
-				taxMinor: calc.taxMinor,
-				withholdMinor: calc.withholdMinor,
-				netMinor: calc.netMinor,
-				currency: calc.rate.currency,
-				ratesSnapshot: calc.ratesSnapshot,
-				createdBy: actor.id
-			})
-			.returning({ id: schoolPayouts.id });
-		await writeAudit(tx, {
-			actorId: actor.id,
-			action: 'school_payout.draft',
-			entityType: 'school_payout',
-			entityId: row.id,
-			after: {
-				sessionsCount: calc.sessionsCount,
-				grossMinor: calc.grossMinor,
-				taxMinor: calc.taxMinor,
-				withholdMinor: calc.withholdMinor,
-				netMinor: calc.netMinor
-			},
-			ip: deps.ip
-		});
-		return { ok: true, id: row.id };
-	});
-}
 
 export async function confirmPayout(
 	db: LimitDb,
@@ -212,6 +167,7 @@ export async function listOwnPayouts(db: LimitDb, actor: Actor) {
 			grossMinor: schoolPayouts.grossMinor,
 			taxMinor: schoolPayouts.taxMinor,
 			withholdMinor: schoolPayouts.withholdMinor,
+			otherMinor: schoolPayouts.otherMinor,
 			netMinor: schoolPayouts.netMinor,
 			currency: schoolPayouts.currency,
 			sessionsCount: schoolPayouts.sessionsCount

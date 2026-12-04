@@ -44,7 +44,7 @@
 						<p class="font-bold">{row.periodFrom} — {row.periodTo} ({row.status})</p>
 						<p>
 							{t('cabinet.school.payoutsSessions')}: {row.sessionsCount}; net {row.net} (gross
-							{row.gross}, tax {row.tax}, withhold {row.withhold})
+							{row.gross}, tax {row.tax}, withhold {row.withhold}, other {row.other})
 						</p>
 					</li>
 				{/each}

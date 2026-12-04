@@ -300,6 +300,114 @@ describe.skipIf(!testDbUrl)('school: payouts', () => {
 		});
 	});
 
+	it('draft adds manual tax/withhold/other to auto calc and audits them', async () => {
+		await inRollback(async (tx) => {
+			const admin = await insertUser(tx, { role: 'admin', emailVerified: true });
+			const { coach, place, group } = await coachFixture(tx);
+			const pupil = await insertUser(tx, {
+				emailVerified: true,
+				birthDate: bornYearsAgo(16, NOW)
+			});
+			const [prod] = await tx
+				.insert(schoolProducts)
+				.values({
+					code: `p_${crypto.randomUUID().slice(0, 8)}`,
+					kind: 'package',
+					title: { en: '6' },
+					sessionsCount: 6,
+					durationDays: 30,
+					amountMinor: 15_000,
+					currency: 'AMD',
+					status: 'published'
+				})
+				.returning();
+			const [pkg] = await tx
+				.insert(schoolPackages)
+				.values({
+					userId: pupil.id,
+					productId: prod.id,
+					productCode: prod.code,
+					productKind: 'package',
+					productTitle: prod.title,
+					sessionsCount: 6,
+					durationDays: 30,
+					amountMinor: 15_000,
+					currency: 'AMD',
+					status: 'active',
+					remainingSessions: 5,
+					startsAt: NOW
+				})
+				.returning();
+			await setCoachRateVersion(
+				tx,
+				{ id: admin.id, role: 'admin' },
+				{ coachUserId: coach.id, amountMinor: 1000, currency: 'AMD', validFrom: '2026-01-01' },
+				{ ip: null }
+			);
+			await addTaxRateVersion(
+				tx,
+				{ id: admin.id, role: 'admin' },
+				{
+					code: 'income',
+					name: { en: 'Income', hy: 'Եկամուտ', ru: 'Подоходный' },
+					rateBps: 1000,
+					validFrom: '2026-01-01'
+				},
+				{ ip: null }
+			);
+			const slot = await slotOn(tx, coach.id, group.id, place.id, new Date('2026-11-10T12:00:00Z'));
+			await scan(tx, {
+				pupilId: pupil.id,
+				coachId: coach.id,
+				slotId: slot.id,
+				packageId: pkg.id
+			});
+			await unsettledCash(tx, coach.id, 100);
+
+			const manual = [
+				{ kind: 'tax' as const, amountMinor: 50, comment: 'extra tax' },
+				{ kind: 'withhold' as const, amountMinor: 25, comment: 'advance' },
+				{ kind: 'other' as const, amountMinor: 10, comment: 'fine' }
+			];
+			const drafted = await draftPayout(
+				tx,
+				{ id: admin.id, role: 'admin' },
+				{
+					coachUserId: coach.id,
+					periodFrom: '2026-11-01',
+					periodTo: '2026-11-30',
+					manualAdjustments: manual
+				},
+				{ ip: null }
+			);
+			expect(drafted).toMatchObject({ ok: true });
+			if (!drafted.ok) throw new Error('draft');
+			const [row] = await tx.select().from(schoolPayouts).where(eq(schoolPayouts.id, drafted.id));
+			// 1×1000 gross; auto tax 100 + 50; auto withhold 100 + 25; other 10; net 715
+			expect(row).toMatchObject({
+				grossMinor: 1000,
+				taxMinor: 150,
+				withholdMinor: 125,
+				otherMinor: 10,
+				netMinor: 715,
+				manualAdjustments: manual
+			});
+			expect(
+				await draftPayout(
+					tx,
+					{ id: admin.id, role: 'admin' },
+					{
+						coachUserId: coach.id,
+						periodFrom: '2026-11-01',
+						periodTo: '2026-11-30',
+						manualAdjustments: [{ kind: 'tax', amountMinor: -1, comment: 'bad' }]
+					},
+					{ ip: null }
+				)
+			).toEqual({ ok: false, reason: 'invalid' });
+		});
+	});
+
 	it('cancel draft; refuse confirm when already paid', async () => {
 		await inRollback(async (tx) => {
 			const admin = await insertUser(tx, { role: 'admin', emailVerified: true });

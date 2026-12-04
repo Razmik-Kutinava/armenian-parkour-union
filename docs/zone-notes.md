@@ -37,6 +37,7 @@
 - 11.15d: IndexedDB очередь сканов (`scan-offline-queue`) на `CoachScanner`; flush при `online`.
 - 11.15e: `/admin/school/mailings` HTML+text → Resend по сегменту; sanitize; rate `marketingBlastPerAdmin`; audit `school_marketing.send`.
 - Каталог § 5.1: seed `onConflictDoNothing`; рассинхрон чинить `syncSeedSchoolProducts` / `npx tsx scripts/sync-school-catalog.ts` только после `go` (не трогает чужие codes). Главная: карточка → `/cabinet/school?product=<code>`.
+- Выплаты: draft принимает `manual_adjustments` (tax|withhold|other + amount + comment); totals = авто + ручные; `other_minor`; audit в `school_payout.draft`; миграция `0027` / откат `0027_down.sql`.
 - Не смешивать с событием федерации (`events`) без явной задачи: слоты школы — свои таблицы.
 
 ## Волонтёрство

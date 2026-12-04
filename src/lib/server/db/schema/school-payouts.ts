@@ -94,9 +94,12 @@ export const schoolPayouts = pgTable(
 		grossMinor: integer('gross_minor').notNull(),
 		taxMinor: integer('tax_minor').notNull(),
 		withholdMinor: integer('withhold_minor').notNull(),
+		otherMinor: integer('other_minor').notNull().default(0),
 		netMinor: integer('net_minor').notNull(),
 		currency: char('currency', { length: 3 }).notNull(),
 		ratesSnapshot: jsonb('rates_snapshot').notNull(),
+		/** Manual lines: { kind: tax|withhold|other, amountMinor, comment }[] */
+		manualAdjustments: jsonb('manual_adjustments').notNull().default([]),
 		createdBy: uuid('created_by')
 			.notNull()
 			.references(() => users.id),
@@ -116,6 +119,7 @@ export const schoolPayouts = pgTable(
 		check('school_payouts_gross', sql`${t.grossMinor} >= 0`),
 		check('school_payouts_tax', sql`${t.taxMinor} >= 0`),
 		check('school_payouts_withhold', sql`${t.withholdMinor} >= 0`),
+		check('school_payouts_other', sql`${t.otherMinor} >= 0`),
 		check('school_payouts_net', sql`${t.netMinor} >= 0`)
 	]
 );

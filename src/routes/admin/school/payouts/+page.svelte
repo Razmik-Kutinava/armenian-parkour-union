@@ -92,6 +92,40 @@
 					class="min-h-11 rounded-md border border-line px-3"
 				/>
 			</label>
+			<fieldset class="flex flex-col gap-3">
+				<legend class="font-bold">{t('school.payout.adjTitle')}</legend>
+				{#each [0, 1, 2] as i (i)}
+					<div class="grid gap-2 sm:grid-cols-3">
+						<label class="flex flex-col gap-1">
+							<span>{t('school.payout.adjKind')}</span>
+							<select name="adjKind" class="min-h-11 rounded-md border border-line px-3">
+								<option value="">{t('school.payout.adjEmpty')}</option>
+								<option value="tax">{t('school.payout.adjTax')}</option>
+								<option value="withhold">{t('school.payout.adjWithhold')}</option>
+								<option value="other">{t('school.payout.adjOther')}</option>
+							</select>
+						</label>
+						<label class="flex flex-col gap-1">
+							<span>{t('school.payout.adjAmount')}</span>
+							<input
+								name="adjAmount"
+								type="number"
+								min="1"
+								class="min-h-11 rounded-md border border-line px-3"
+							/>
+						</label>
+						<label class="flex flex-col gap-1">
+							<span>{t('school.payout.adjComment')}</span>
+							<input
+								name="adjComment"
+								type="text"
+								maxlength="500"
+								class="min-h-11 rounded-md border border-line px-3"
+							/>
+						</label>
+					</div>
+				{/each}
+			</fieldset>
 			<button type="submit" class="min-h-11 rounded-md bg-navy-900 px-4 font-bold text-surface">
 				{t('school.payout.draft')}
 			</button>
@@ -109,9 +143,16 @@
 						<p class="font-bold">{p.periodFrom} — {p.periodTo} ({p.status})</p>
 						<p>
 							{t('school.payout.sessions')}: {p.sessionsCount}; gross {p.gross}; tax {p.tax};
-							withhold
-							{p.withhold}; net {p.net}
+							withhold {p.withhold}; {t('school.payout.other')}
+							{p.other}; net {p.net}
 						</p>
+						{#if p.manualAdjustments?.length}
+							<ul class="text-sm text-ink-700">
+								{#each p.manualAdjustments as adj, ai (`${p.id}-${ai}`)}
+									<li>{adj.kind}: {adj.amountMinor} — {adj.comment}</li>
+								{/each}
+							</ul>
+						{/if}
 						<div class="flex flex-wrap gap-2">
 							{#if p.status === 'draft'}
 								<form method="POST" action="?/confirm">

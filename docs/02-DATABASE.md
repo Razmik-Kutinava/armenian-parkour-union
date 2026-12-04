@@ -1001,7 +1001,7 @@
 |---|---|
 | `school_tax_rate_versions` | code, name jsonb, rate_bps, valid_from/to; одна open-версия на code |
 | `school_coach_rate_versions` | coach_user_id, amount_minor/занятие, currency, valid_from/to |
-| `school_payouts` | период, sessions/gross/tax/withhold/net, rates_snapshot jsonb, stamps confirm/paid |
+| `school_payouts` | период, sessions/gross/tax/withhold/other/net, `manual_adjustments` jsonb, rates_snapshot, stamps confirm/paid (`0027`) |
 | `school_payout_withholds` | снимок unsettled cash_sale при confirm (без auto-settle) |
 
 Настройки горизонта слотов, TTL QR и т. п. — ключ `site_settings.school` (seed / админка, не колонки этой миграции).
