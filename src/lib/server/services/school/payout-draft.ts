@@ -13,7 +13,8 @@ type PayoutResult =
 	| { ok: true; id: string }
 	| {
 			ok: false;
-			reason: 'forbidden' | 'invalid' | 'not_found' | 'no_rate' | 'bad_status' | 'exists' | 'cash_hold';
+			reason:
+				'forbidden' | 'invalid' | 'not_found' | 'no_rate' | 'bad_status' | 'exists' | 'cash_hold';
 	  };
 
 export type DraftInput = {

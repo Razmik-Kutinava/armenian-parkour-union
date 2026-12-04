@@ -3,7 +3,11 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { localizedText } from '#lib/validation/site-settings.ts';
 import { schoolProducts } from '../db/schema/school';
 import { testDb, testDbUrl } from '../db/test-db';
-import { SEED_SCHOOL_PRODUCTS, seedSchoolProducts, syncSeedSchoolProducts } from './school-products';
+import {
+	SEED_SCHOOL_PRODUCTS,
+	seedSchoolProducts,
+	syncSeedSchoolProducts
+} from './school-products';
 
 /* docs/10-SCHOOL.md § 5.1; codes — docs/todo.md 11.2. */
 const EXPECTED = {
