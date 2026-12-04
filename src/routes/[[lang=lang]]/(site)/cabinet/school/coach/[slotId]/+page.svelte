@@ -33,6 +33,36 @@
 		<p class="text-ink-700">
 			{when(data.slot.startsAt)} · {data.slot.groupTitle} · {data.slot.placeTitle}
 		</p>
+		{#if data.slot.cancelledAt}
+			<p role="status" class="font-bold text-ink-900">{t('cabinet.school.coach.cancelled')}</p>
+		{:else}
+			<div class="flex flex-wrap gap-3">
+				<form method="POST" action="?/cancel">
+					<input type="hidden" name="reason" value="weather" />
+					<button
+						type="submit"
+						class="min-h-11 rounded-md border border-line bg-surface px-4 font-bold text-ink-900"
+					>
+						{t('cabinet.school.coach.cancelWeather')}
+					</button>
+				</form>
+				<form method="POST" action="?/cancel">
+					<input type="hidden" name="reason" value="other" />
+					<button
+						type="submit"
+						class="min-h-11 rounded-md border border-line bg-surface px-4 font-bold text-ink-900"
+					>
+						{t('cabinet.school.coach.cancelOther')}
+					</button>
+				</form>
+			</div>
+		{/if}
+		{#if form?.cancelled}
+			<p role="status">{t('cabinet.school.coach.cancelled')}</p>
+		{/if}
+		{#if form?.cancelError}
+			<p role="alert">{t('cabinet.school.coach.cancelError')}</p>
+		{/if}
 	</div>
 
 	<section class="flex flex-col gap-3">

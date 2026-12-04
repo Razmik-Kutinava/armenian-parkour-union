@@ -90,6 +90,11 @@ export const hyCabinetSchool = {
 	'cabinet.school.coach.error.noBalance': 'Փաթեթ, փորձնական կամ open_free իրավունք չկա։',
 	'cabinet.school.coach.error.reason': 'Ընտրեք ձեռքով նշման պատճառը։',
 	'cabinet.school.coach.error.pupil': 'Աշակերտը չի գտնվել email-ով կամ id-ով։',
+	'cabinet.school.coach.error.frozen': 'Փաթեթը սառեցված է — նշումը արգելված է։',
+	'cabinet.school.coach.cancelWeather': 'Չեղարկել եղանակի պատճառով',
+	'cabinet.school.coach.cancelOther': 'Չեղարկել սլոթը',
+	'cabinet.school.coach.cancelled': 'Սլոթը չեղարկված է։',
+	'cabinet.school.coach.cancelError': 'Չհաջողվեց չեղարկել սլոթը։',
 	'cabinet.school.cashTitle': 'Կանխիկ վճարում',
 	'cabinet.school.cashLead':
 		'Մարզիչը նշել է կանխիկ։ Հաստատեք, որ փոխանցել եք գումարը՝ փաթեթն ակտիվացնելու համար։',

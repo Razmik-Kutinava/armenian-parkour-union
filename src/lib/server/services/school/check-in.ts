@@ -4,6 +4,7 @@ import { schoolLedger, schoolPackages, schoolTrials } from '../../db/schema/scho
 import { schoolSlots } from '../../db/schema/school-schedule';
 import { isUuid } from '../users/target';
 import { assertCoachSlot, type CoachActor } from './coach-access';
+import { isPackageFrozen } from './package-admin';
 import { verifyPupilQr } from './pupil-qr';
 import { mailTrialOffer, type TrialOfferMailDeps } from './trial-offer';
 
@@ -36,7 +37,8 @@ export type CheckInFail = {
 		| 'invalid_token'
 		| 'expired_token'
 		| 'no_balance'
-		| 'bad_reason';
+		| 'bad_reason'
+		| 'frozen';
 };
 
 async function alreadyDebited(db: LimitDb, pupilId: string, slotId: string) {
@@ -95,6 +97,10 @@ async function debitPupil(
 		.from(schoolPackages)
 		.where(and(eq(schoolPackages.userId, pupilId), eq(schoolPackages.status, 'active')))
 		.limit(1);
+
+	if (activePkg && isPackageFrozen(activePkg, now)) {
+		return { ok: false, reason: 'frozen' };
+	}
 
 	if (activePkg && activePkg.remainingSessions > 0) {
 		const remaining = activePkg.remainingSessions - 1;

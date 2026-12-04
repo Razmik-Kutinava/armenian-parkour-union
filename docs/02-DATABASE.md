@@ -61,7 +61,7 @@
 | `school_product_kind` | `single`, `package` (этап 11) |
 | `school_package_status` | `pending`, `active`, `exhausted`, `expired`, `cancelled` (этап 11) |
 | `school_slot_kind` | `regular`, `open_free` (этап 11) |
-| `school_ledger_type` | `package_purchase`, `payment_confirmed`, `package_cancelled`, `session_scan`, `session_manual`, `session_return`, `package_burn`, `trial_issued`, `trial_consumed`, `open_free_attend`, `attend_repeat`, `reversal` (этап 11) |
+| `school_ledger_type` | `package_purchase`, `payment_confirmed`, `package_cancelled`, `session_scan`, `session_manual`, `session_return`, `package_burn`, `trial_issued`, `trial_consumed`, `open_free_attend`, `attend_repeat`, `reversal`, `package_freeze`, `package_unfreeze`, `package_extend_manual`, `package_extend_weather` (этап 11) |
 
 Роль `user_role` это системный доступ. **Тренер и судья не роли:** это участник, у которого есть профиль в `staff_profiles` и действующий сертификат. Права по ролям описаны в `04-ROLES-PERMISSIONS.md`.
 
@@ -909,6 +909,7 @@
 | kind | school_slot_kind | |
 | capacity | smallint null | |
 | cancelled_at | timestamptz null | |
+| cancel_reason | text null | `weather` \| `other` (волна C, 0024) |
 | rescheduled_from_id | uuid FK school_slots null | |
 | created_at, updated_at | timestamptz | |
 
@@ -936,9 +937,10 @@
 | starts_at, ends_at | timestamptz null | ставятся при активации |
 | payment_id | uuid FK payments null | |
 | reminded_remaining_2_at, reminded_14_at, reminded_3_at | timestamptz null | отметки писем-напоминаний (0021) |
+| frozen_at, frozen_until | timestamptz null | заморозка волны C (0024); одна на пакет; active пока `frozen_until` > now |
 | created_at, updated_at | timestamptz | |
 
-Ограничения: unique(`user_id`) where `status in ('pending','active')` — не больше одного живого пакета.
+Ограничения: unique(`user_id`) where `status in ('pending','active')` — не больше одного живого пакета. Миграция исключений: `0024_school_exceptions` (откат `scripts/rollback/0024_down.sql`; значения enum откатом не снимаются).
 
 ### `school_trials`
 Одно пробное на аккаунт.

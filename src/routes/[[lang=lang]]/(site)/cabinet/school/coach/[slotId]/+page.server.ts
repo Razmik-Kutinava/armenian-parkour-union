@@ -16,6 +16,7 @@ import {
 	MANUAL_REASONS,
 	type ManualReason
 } from '#lib/server/services/school/check-in.ts';
+import { cancelSchoolSlot } from '#lib/server/services/school/weather-extend.ts';
 import { schoolSlots } from '#lib/server/db/schema/school-schedule.ts';
 import { schoolGroups, trainingPlaces } from '#lib/server/db/schema/school.ts';
 import { eq } from 'drizzle-orm';
@@ -32,7 +33,8 @@ const REFUSED: Record<string, MessageKey> = {
 	expired_token: 'cabinet.school.coach.error.tokenExpired',
 	no_balance: 'cabinet.school.coach.error.noBalance',
 	bad_reason: 'cabinet.school.coach.error.reason',
-	pupil_not_found: 'cabinet.school.coach.error.pupil'
+	pupil_not_found: 'cabinet.school.coach.error.pupil',
+	frozen: 'cabinet.school.coach.error.frozen'
 };
 
 export const load: PageServerLoad = async ({ locals, params, setHeaders }) => {
@@ -41,7 +43,13 @@ export const load: PageServerLoad = async ({ locals, params, setHeaders }) => {
 		'cache-control': 'no-store',
 		'permissions-policy': 'camera=(self)'
 	});
-	const access = await assertCoachSlot(db, { id: user.id, role: user.role }, params.slotId);
+	const access = await assertCoachSlot(
+		db,
+		{ id: user.id, role: user.role },
+		params.slotId,
+		new Date(),
+		true
+	);
 	if (!access.ok) error(access.reason === 'not_found' ? 404 : 403, 'Forbidden');
 
 	const [slot] = await db
@@ -49,6 +57,8 @@ export const load: PageServerLoad = async ({ locals, params, setHeaders }) => {
 			id: schoolSlots.id,
 			startsAt: schoolSlots.startsAt,
 			kind: schoolSlots.kind,
+			cancelledAt: schoolSlots.cancelledAt,
+			cancelReason: schoolSlots.cancelReason,
 			groupTitle: schoolGroups.title,
 			placeTitle: trainingPlaces.title
 		})
@@ -65,6 +75,8 @@ export const load: PageServerLoad = async ({ locals, params, setHeaders }) => {
 			id: slot.id,
 			startsAt: slot.startsAt.toISOString(),
 			kind: slot.kind,
+			cancelledAt: slot.cancelledAt?.toISOString() ?? null,
+			cancelReason: slot.cancelReason,
 			groupTitle: pickLocalized(slot.groupTitle as LocalizedText, locals.locale),
 			placeTitle: pickLocalized(slot.placeTitle as LocalizedText, locals.locale)
 		},
@@ -123,5 +135,21 @@ export const actions: Actions = {
 			repeated: result.repeated,
 			pupilName: pupil.name
 		};
+	},
+	cancel: async ({ request, locals, params, getClientAddress }) => {
+		const user = requireUser(locals.user);
+		const reason = String((await request.formData()).get('reason') ?? '');
+		if (reason !== 'weather' && reason !== 'other') {
+			return fail(400, { cancelError: true as const });
+		}
+		const result = await cancelSchoolSlot(
+			db,
+			{ id: user.id, role: user.role },
+			params.slotId,
+			reason,
+			{ ip: getClientAddress() }
+		);
+		if (!result.ok) return fail(400, { cancelError: true as const });
+		return { cancelled: true as const, extended: result.extended };
 	}
 };

@@ -28,6 +28,7 @@
 - 11.9 GREEN: зонные тесты — `assertCoachSlot`/`isSchoolCoach` (истёкший серт, без published-группы); check-in `forbidden` без серта/чужой слот; trial/«приду»/order без `memberships`; `school_ledger` UPDATE/DELETE → append-only (`zone-rights.test.ts`). Прод-код прав не меняли. e2e `home`/`i18n`/`csp` — школа вместо fest-hero.
 - 11.10 GREEN: `school_cash_sales` (0022); тренер `receiveCashSale` (любой schoolReady; `provider=cash`) → письмо/ЛК confirm → `paid`+пакет active + due +2 раб.дня Yerevan → `markCashDeposited` → админ `confirmCashSettled` (`/admin/school/cash`). Audit: `school_cash.receive|pupil_confirm|deposit|settle`.
 - 11.11 GREEN: `0023` stamps `coach_deposit_reminded_at`/`admin_escalated_at`; `runCashStopperDaily` в `runSchoolDaily` — письмо тренеру + всем admin один раз; лестница (единица 15 000): overdue → стопер+стоп новых cash; ≥7д или ≥3×15k → `deposit_hold` на сканер (`assertCoachSlot`); учеников не режем; `school.manage` обходит. Админ `/admin/school/cash` — список open/overdue.
+- 11.12 GREEN: `0024_school_exceptions` — `frozen_at`/`frozen_until`, `cancel_reason`, ledger freeze/extend; админ `/admin/school/packages`; тренер cancel weather/other на слоте → авто +N (`weather_extend_days` default 3) пакетам с «приду»; skip при `package_extend_manual` comment `weather:%`; одна заморозка 1–14д; `session_return` + revive exhausted; откат `scripts/rollback/0024_down.sql` (enum values не снимать).
 - Не смешивать с событием федерации (`events`) без явной задачи: слоты школы — свои таблицы.
 
 ## Волонтёрство

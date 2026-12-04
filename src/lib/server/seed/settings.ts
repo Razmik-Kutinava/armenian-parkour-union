@@ -49,7 +49,12 @@ export const SEED_SETTINGS = {
 	/** Volunteer card cashier invite and decline streak (docs/03 section 19, stage 10). */
 	volunteer: { decline_threshold: 3, cashier_invite_hours: 72 },
 	/** School slot horizon, open_free default capacity, QR TTL (docs/10 § 7.3; todo 11.2). */
-	school: { slot_horizon_days: 14, open_free_default_capacity: null, qr_ttl_seconds: 60 }
+	school: {
+		slot_horizon_days: 14,
+		open_free_default_capacity: null,
+		qr_ttl_seconds: 60,
+		weather_extend_days: 3
+	}
 };
 
 /** Adds missing keys only: values changed in the admin panel are never overwritten. */

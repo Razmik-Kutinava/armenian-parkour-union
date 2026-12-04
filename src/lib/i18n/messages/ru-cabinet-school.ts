@@ -90,6 +90,11 @@ export const ruCabinetSchool = {
 	'cabinet.school.coach.error.noBalance': 'Нет пакета, пробного или права open_free.',
 	'cabinet.school.coach.error.reason': 'Выберите причину ручной отметки.',
 	'cabinet.school.coach.error.pupil': 'Ученик не найден по email или id.',
+	'cabinet.school.coach.error.frozen': 'Пакет заморожен — отметка недоступна.',
+	'cabinet.school.coach.cancelWeather': 'Отменить из‑за погоды',
+	'cabinet.school.coach.cancelOther': 'Отменить слот',
+	'cabinet.school.coach.cancelled': 'Слот отменён.',
+	'cabinet.school.coach.cancelError': 'Не удалось отменить слот.',
 	'cabinet.school.cashTitle': 'Оплата наличными',
 	'cabinet.school.cashLead':
 		'Тренер отметил наличные. Подтвердите, что передали деньги — пакет станет активным.',

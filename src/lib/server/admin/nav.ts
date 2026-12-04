@@ -36,6 +36,7 @@ export type AdminIcon =
 	| 'schoolGroups'
 	| 'schoolTemplates'
 	| 'schoolCash'
+	| 'schoolPupilPackages'
 	| 'settings'
 	| 'audit'
 	| 'roles';
@@ -119,7 +120,8 @@ const sections: [MessageKey, Section[]][] = [
 			section('schoolProducts', 'school/products', 'school.manage'),
 			section('schoolGroups', 'school/groups', 'school.manage'),
 			section('schoolTemplates', 'school/templates', 'school.manage'),
-			section('schoolCash', 'school/cash', 'school.manage')
+			section('schoolCash', 'school/cash', 'school.manage'),
+			section('schoolPupilPackages', 'school/packages', 'school.manage')
 		]
 	],
 	[

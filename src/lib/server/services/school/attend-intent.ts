@@ -1,13 +1,21 @@
 import { and, count, eq, isNull } from 'drizzle-orm';
 import type { LimitDb } from '../../auth/rate-limit';
+import { schoolPackages } from '../../db/schema/school-packages';
 import { schoolAttendIntents, schoolSlots } from '../../db/schema/school-schedule';
 import { isUuid } from '../users/target';
 import { schoolReady, type SchoolReady } from './eligibility';
+import { isPackageFrozen } from './package-admin';
 
 /* docs/10 § 8.1: «приду» — plan only; cancel before start; no ledger debit. */
 
 export type AttendRefuse =
-	SchoolReady | 'not_found' | 'slot_unavailable' | 'slot_started' | 'full' | 'no_intent';
+	| SchoolReady
+	| 'not_found'
+	| 'slot_unavailable'
+	| 'slot_started'
+	| 'full'
+	| 'no_intent'
+	| 'frozen';
 
 export type SetAttend =
 	{ ok: true; intentId: string; reused: boolean } | { ok: false; reason: AttendRefuse };
@@ -38,6 +46,13 @@ export async function setAttendIntent(
 	if (!isUuid(userId)) return { ok: false, reason: 'not_found' };
 	const ready = await schoolReady(db, userId, now);
 	if (ready !== 'ok') return { ok: false, reason: ready };
+
+	const [livePkg] = await db
+		.select({ frozenUntil: schoolPackages.frozenUntil })
+		.from(schoolPackages)
+		.where(and(eq(schoolPackages.userId, userId), eq(schoolPackages.status, 'active')))
+		.limit(1);
+	if (livePkg && isPackageFrozen(livePkg, now)) return { ok: false, reason: 'frozen' };
 
 	const slot = await loadSlot(db, slotId);
 	if (!slot) return { ok: false, reason: 'not_found' };

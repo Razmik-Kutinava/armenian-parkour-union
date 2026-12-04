@@ -102,7 +102,8 @@ describe('seed: site_settings values', () => {
 		expect(SEED_SETTINGS.school).toEqual({
 			slot_horizon_days: 14,
 			open_free_default_capacity: null,
-			qr_ttl_seconds: 60
+			qr_ttl_seconds: 60,
+			weather_extend_days: 3
 		});
 	});
 });

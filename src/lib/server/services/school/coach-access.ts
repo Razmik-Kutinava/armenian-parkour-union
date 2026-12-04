@@ -92,7 +92,8 @@ export async function assertCoachSlot(
 	db: LimitDb,
 	actor: CoachActor,
 	slotId: string,
-	now = new Date()
+	now = new Date(),
+	allowCancelled = false
 ): Promise<AssertCoach> {
 	if (!isUuid(slotId) || !isUuid(actor.id)) return { ok: false, reason: 'not_found' };
 	const [slot] = await db
@@ -105,12 +106,14 @@ export async function assertCoachSlot(
 		.where(eq(schoolSlots.id, slotId))
 		.limit(1);
 	if (!slot) return { ok: false, reason: 'not_found' };
-	if (slot.cancelledAt) return { ok: false, reason: 'slot_unavailable' };
+	if (slot.cancelledAt && !allowCancelled) return { ok: false, reason: 'slot_unavailable' };
 	if (roleCan(actor.role, 'school.manage')) return { ok: true };
 	if (slot.trainerUserId !== actor.id) return { ok: false, reason: 'forbidden' };
 	if (!(await hasLiveTrainerCert(db, actor.id, now))) return { ok: false, reason: 'forbidden' };
-	const hold = await getCoachCashRestriction(db, actor.id, now);
-	if (hold.scanBlocked) return { ok: false, reason: 'deposit_hold' };
+	if (!allowCancelled) {
+		const hold = await getCoachCashRestriction(db, actor.id, now);
+		if (hold.scanBlocked) return { ok: false, reason: 'deposit_hold' };
+	}
 	return { ok: true };
 }
 

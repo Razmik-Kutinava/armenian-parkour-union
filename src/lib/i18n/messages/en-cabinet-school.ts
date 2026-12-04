@@ -92,6 +92,11 @@ export const enCabinetSchool = {
 	'cabinet.school.coach.error.noBalance': 'No package, trial, or open-free entitlement.',
 	'cabinet.school.coach.error.reason': 'Choose a reason for manual check-in.',
 	'cabinet.school.coach.error.pupil': 'Pupil not found by that email or id.',
+	'cabinet.school.coach.error.frozen': 'Package is frozen — check-in is blocked.',
+	'cabinet.school.coach.cancelWeather': 'Cancel for weather',
+	'cabinet.school.coach.cancelOther': 'Cancel slot',
+	'cabinet.school.coach.cancelled': 'Slot cancelled.',
+	'cabinet.school.coach.cancelError': 'Could not cancel this slot.',
 	'cabinet.school.cashTitle': 'Cash payment',
 	'cabinet.school.cashLead':
 		'Your coach recorded cash. Confirm that you handed over the money to activate the package.',

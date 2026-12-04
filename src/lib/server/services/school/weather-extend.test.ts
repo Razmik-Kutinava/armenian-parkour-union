@@ -129,7 +129,10 @@ describe.skipIf(!testDbUrl)('school: weather cancel extend', () => {
 			);
 			expect(cancelled).toEqual({ ok: true, extended: 1 });
 
-			const [extended] = await tx.select().from(schoolPackages).where(eq(schoolPackages.id, pkg.id));
+			const [extended] = await tx
+				.select()
+				.from(schoolPackages)
+				.where(eq(schoolPackages.id, pkg.id));
 			expect(extended.endsAt?.getTime()).toBe(endsAt.getTime() + 3 * DAY);
 
 			const [still] = await tx

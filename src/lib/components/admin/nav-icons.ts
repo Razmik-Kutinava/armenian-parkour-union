@@ -69,6 +69,7 @@ export const navIcons: Record<AdminIcon, LucideIcon> = {
 	schoolGroups: Users,
 	schoolTemplates: CalendarClock,
 	schoolCash: Banknote,
+	schoolPupilPackages: Ticket,
 	settings: Settings,
 	audit: ScrollText,
 	roles: ShieldCheck

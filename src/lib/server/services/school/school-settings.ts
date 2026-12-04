@@ -4,7 +4,7 @@ import { siteSettings } from '../../db/schema/service';
 
 /* site_settings.school — seed in 11.2 (horizon + QR TTL). */
 
-const DEFAULTS = { slotHorizonDays: 14, qrTtlSeconds: 60 };
+const DEFAULTS = { slotHorizonDays: 14, qrTtlSeconds: 60, weatherExtendDays: 3 };
 
 function positiveInt(value: unknown, fallback: number) {
 	return typeof value === 'number' && Number.isInteger(value) && value >= 1 ? value : fallback;
@@ -20,6 +20,7 @@ export async function schoolCabinetSettings(db: LimitDb) {
 	const obj = value as Record<string, unknown>;
 	return {
 		slotHorizonDays: positiveInt(obj.slot_horizon_days, DEFAULTS.slotHorizonDays),
-		qrTtlSeconds: positiveInt(obj.qr_ttl_seconds, DEFAULTS.qrTtlSeconds)
+		qrTtlSeconds: positiveInt(obj.qr_ttl_seconds, DEFAULTS.qrTtlSeconds),
+		weatherExtendDays: positiveInt(obj.weather_extend_days, DEFAULTS.weatherExtendDays)
 	};
 }

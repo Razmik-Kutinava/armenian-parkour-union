@@ -6,14 +6,14 @@
 
 ## Сводка
 
-Сайт на https://parkour.am (Fly `fra`, Neon, R2, Resend, CI). Этапы 0–2, 4–10 закрыты; 3 — хвост 3.13 VPOS; **11** — A+B owner-checks; C: `/spec 11.12` ждёт ответов + «go» миграции.
+Сайт на https://parkour.am (Fly `fra`, Neon, R2, Resend, CI). Этапы 0–2, 4–10 закрыты; 3 — хвост 3.13 VPOS; **11** — A+B owner-checks; C: 11.12 GREEN.
 
 ## Статус
 
 | Параметр | Значение |
 |---|---|
-| Текущий этап | 11 — A+B owner-checks; C SPEC блокирован |
-| Последнее обновление | 2026-12-04, SPEC 11.12 |
+| Текущий этап | 11 — A+B owner-checks; C 11.12 GREEN |
+| Последнее обновление | 2026-12-04, 11.12 GREEN |
 | База REVIEW этапа | `903a762` (после REVIEW волны B + CI) |
 | Ветка | `master` |
 | Адрес сайта | https://parkour.am |
@@ -38,7 +38,7 @@
 
 ## В работе
 
-- **11.12** SPEC — стоп: вопросы + Migration Gate (`todo.md`); RED после ответов и «go».
+- **11.12** — GREEN (закрытие: push).
 - 3.13: код готов, ждёт банк/VPOS (школу не блокирует).
 - Хвосты: `socials`; exam — `owner-checks` § 6; A+B — «ок» в `owner-checks` § 11.
 
@@ -47,7 +47,6 @@
 | Этап | Вопрос | Статус |
 |---|---|---|
 | 3 | VPOS.am: `amountMinor` AMD — драмы или ×100? | открыт; в коде × 100 |
-| 11 | **11.12** freeze / weather N / extend / session_return | открыт — `questions.md` |
 | 11 | Юртексты / налоги / выписка / phone | бэклог — `questions.md` |
 | 6 | Заявка на экзамен из кабинета | на проде; ждёт owner-checks |
 

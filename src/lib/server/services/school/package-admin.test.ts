@@ -114,22 +114,16 @@ describe.skipIf(!testDbUrl)('school: package admin exceptions', () => {
 			});
 			const slot = await slotFixture(tx, coach.id);
 
-			const frozen = await freezePackage(
-				tx,
-				{ id: admin.id, role: 'admin' },
-				pkg.id,
-				7,
-				{ now: NOW, ip: null }
-			);
+			const frozen = await freezePackage(tx, { id: admin.id, role: 'admin' }, pkg.id, 7, {
+				now: NOW,
+				ip: null
+			});
 			expect(frozen).toEqual({ ok: true });
 
-			const again = await freezePackage(
-				tx,
-				{ id: admin.id, role: 'admin' },
-				pkg.id,
-				3,
-				{ now: NOW, ip: null }
-			);
+			const again = await freezePackage(tx, { id: admin.id, role: 'admin' }, pkg.id, 3, {
+				now: NOW,
+				ip: null
+			});
 			expect(again).toEqual({ ok: false, reason: 'already_frozen' });
 
 			const member = await insertUser(tx, { role: 'member', emailVerified: true });
@@ -156,12 +150,10 @@ describe.skipIf(!testDbUrl)('school: package admin exceptions', () => {
 			).toEqual({ ok: false, reason: 'frozen' });
 
 			const mid = new Date(NOW.getTime() + 3 * DAY);
-			const thawed = await unfreezePackage(
-				tx,
-				{ id: admin.id, role: 'admin' },
-				pkg.id,
-				{ now: mid, ip: null }
-			);
+			const thawed = await unfreezePackage(tx, { id: admin.id, role: 'admin' }, pkg.id, {
+				now: mid,
+				ip: null
+			});
 			expect(thawed).toEqual({ ok: true });
 			const [row] = await tx.select().from(schoolPackages).where(eq(schoolPackages.id, pkg.id));
 			expect(row.frozenUntil).toBeNull();
@@ -193,18 +185,13 @@ describe.skipIf(!testDbUrl)('school: package admin exceptions', () => {
 			const found = await findPackageByEmail(tx, email);
 			expect(found?.id).toBe(pkg.id);
 
-			const returned = await returnSessions(
-				tx,
-				{ id: admin.id, role: 'admin' },
-				pkg.id,
-				2,
-				{ now: NOW, ip: null, reason: 'coach error' }
-			);
+			const returned = await returnSessions(tx, { id: admin.id, role: 'admin' }, pkg.id, 2, {
+				now: NOW,
+				ip: null,
+				reason: 'coach error'
+			});
 			expect(returned).toEqual({ ok: true });
-			const [revived] = await tx
-				.select()
-				.from(schoolPackages)
-				.where(eq(schoolPackages.id, pkg.id));
+			const [revived] = await tx.select().from(schoolPackages).where(eq(schoolPackages.id, pkg.id));
 			expect(revived).toMatchObject({ status: 'active', remainingSessions: 2 });
 
 			const extended = await extendPackageManual(

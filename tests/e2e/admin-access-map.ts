@@ -125,7 +125,8 @@ export const ADMIN_READS = {
 	'/admin/school/templates': 'school.manage',
 	'/admin/school/templates/new': 'school.manage',
 	'/admin/school/templates/[id]': 'school.manage',
-	'/admin/school/cash': 'school.manage'
+	'/admin/school/cash': 'school.manage',
+	'/admin/school/packages': 'school.manage'
 } as const satisfies Record<string, Access>;
 
 export const ADMIN_WRITES = {

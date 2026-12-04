@@ -1,9 +1,10 @@
-import { and, eq, isNotNull, isNull, lte } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull, lte, or } from 'drizzle-orm';
 import type { LimitDb } from '../../auth/rate-limit';
 import type { Mail } from '../../mail/resend';
 import { schoolLedger, schoolPackages } from '../../db/schema/school-packages';
 import { users } from '../../db/schema/users';
 import { runCashStopperDaily } from './cash-stopper';
+import { releaseExpiredFreezes } from './package-admin';
 import { sendSchoolReminders } from './reminders';
 import { burnedLetter } from './school-mail';
 
@@ -44,6 +45,7 @@ async function burnEnded(
 				eq(schoolPackages.status, 'active'),
 				isNotNull(schoolPackages.endsAt),
 				lte(schoolPackages.endsAt, now),
+				or(isNull(schoolPackages.frozenUntil), lte(schoolPackages.frozenUntil, now)),
 				eq(users.status, 'active'),
 				isNull(users.deletedAt)
 			)
@@ -95,6 +97,7 @@ export async function runSchoolDaily(
 	deps: SchoolDailyDeps
 ): Promise<SchoolDailySummary> {
 	const now = deps.now ?? new Date();
+	await releaseExpiredFreezes(db, now);
 	const burned = await burnEnded(db, now, deps);
 	const reminded = await sendSchoolReminders(db, now, deps);
 	const cash = await runCashStopperDaily(db, { ...deps, now });
