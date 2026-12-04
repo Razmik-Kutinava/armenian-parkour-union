@@ -13,7 +13,7 @@
 | Параметр | Значение |
 |---|---|
 | Текущий этап | 11 — F 11.15a–e GREEN |
-| Последнее обновление | 2026-12-04, walk 11.x PASS + fix buy/slots; Deploy `f96ea2a` |
+| Последнее обновление | 2026-12-04, safe school mailings (preview+confirm) |
 | База REVIEW этапа | `903a762` (после REVIEW волны B + CI) |
 | Ветка | `master` |
 | Адрес сайта | https://parkour.am |
@@ -38,8 +38,8 @@
 
 ## В работе
 
-- Walk 11.x A/B (+ UI C/D/F) на `parkour_dev` PASS; фикс: buy при pending, слоты только published; fixtures soft down.
-- Prod: Deploy `f96ea2a`, catalog sync — 4 тарифа на главной.
+- Safe mailings: пустой сегмент, preview+emails, stamp перед send, confirm modal.
+- Walk 11.x PASS; buy/slots fix `52ee3f3`; prod catalog 4 тарифа.
 
 ## Открытые вопросы (этап 11 и хвосты)
 

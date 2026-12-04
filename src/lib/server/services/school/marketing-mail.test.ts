@@ -18,7 +18,7 @@ describe.skipIf(!testDbUrl)('sendSchoolMarketing', () => {
 	const { inRollback, close } = testDb();
 	afterAll(close);
 
-	it('dry-run counts no_phone; member forbidden; bad segment invalid', async () => {
+	it('dry-run counts no_phone and returns email sample; member forbidden; bad segment invalid', async () => {
 		await inRollback(async (tx) => {
 			const admin = await insertUser(tx, { role: 'admin', emailVerified: true });
 			const member = await insertUser(tx, { role: 'member', emailVerified: true, phone: null });
@@ -36,7 +36,11 @@ describe.skipIf(!testDbUrl)('sendSchoolMarketing', () => {
 				{ ip: null, send: async () => undefined, now: NOW }
 			);
 			expect(dry.ok).toBe(true);
-			if (dry.ok) expect(dry.count).toBeGreaterThanOrEqual(1);
+			if (dry.ok) {
+				expect(dry.count).toBeGreaterThanOrEqual(1);
+				expect(dry.emails?.length).toBeGreaterThanOrEqual(1);
+				expect(dry.sent).toBe(0);
+			}
 
 			expect(
 				await sendSchoolMarketing(
@@ -67,14 +71,53 @@ describe.skipIf(!testDbUrl)('sendSchoolMarketing', () => {
 					{ ip: null, send: async () => undefined, now: NOW }
 				)
 			).toEqual({ ok: false, reason: 'invalid' });
+
+			expect(
+				await sendSchoolMarketing(
+					tx,
+					{ id: admin.id, role: 'admin' },
+					{ segment: '', subject: 'Hello', html: '<p>Hi</p>', text: 'Hi', dryRun: true },
+					{ ip: null, send: async () => undefined, now: NOW }
+				)
+			).toEqual({ ok: false, reason: 'invalid' });
 		});
 	});
 
-	it('send writes audit with null entityId and segment in after', async () => {
+	it('send without preview fails need_preview; preview then send writes audit', async () => {
 		await inRollback(async (tx) => {
 			const admin = await insertUser(tx, { role: 'admin', emailVerified: true });
 			await insertUser(tx, { role: 'member', emailVerified: true, phone: null });
 			const sent: string[] = [];
+
+			expect(
+				await sendSchoolMarketing(
+					tx,
+					{ id: admin.id, role: 'admin' },
+					{
+						segment: 'no_phone',
+						subject: 'Blast',
+						html: '<p>Hi</p>',
+						text: 'Hi',
+						dryRun: false
+					},
+					{ ip: '127.0.0.1', send: async () => undefined, now: NOW }
+				)
+			).toEqual({ ok: false, reason: 'need_preview' });
+
+			const dry = await sendSchoolMarketing(
+				tx,
+				{ id: admin.id, role: 'admin' },
+				{
+					segment: 'no_phone',
+					subject: 'Blast',
+					html: '<p>Hi</p>',
+					text: 'Hi',
+					dryRun: true
+				},
+				{ ip: null, send: async () => undefined, now: NOW }
+			);
+			expect(dry.ok).toBe(true);
+
 			const result = await sendSchoolMarketing(
 				tx,
 				{ id: admin.id, role: 'admin' },
@@ -106,6 +149,22 @@ describe.skipIf(!testDbUrl)('sendSchoolMarketing', () => {
 				entityId: null,
 				after: expect.objectContaining({ segment: 'no_phone', subject: 'Blast' })
 			});
+
+			/* Stamp consumed — second send needs a new preview. */
+			expect(
+				await sendSchoolMarketing(
+					tx,
+					{ id: admin.id, role: 'admin' },
+					{
+						segment: 'no_phone',
+						subject: 'Again',
+						html: '<p>Hi</p>',
+						text: 'Hi',
+						dryRun: false
+					},
+					{ ip: '127.0.0.1', send: async () => undefined, now: NOW }
+				)
+			).toEqual({ ok: false, reason: 'need_preview' });
 		});
 	});
 });
