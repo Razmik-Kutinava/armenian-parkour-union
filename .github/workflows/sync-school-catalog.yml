@@ -1,0 +1,25 @@
+# One-shot: align school tariffs on parkour_prod (docs/10 § 5.1). Manual only.
+name: Sync school catalog
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: sync catalog
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/master'
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsx scripts/sync-school-catalog.ts
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
