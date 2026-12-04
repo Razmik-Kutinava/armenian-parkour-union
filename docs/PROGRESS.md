@@ -6,14 +6,14 @@
 
 ## Сводка
 
-Сайт на https://parkour.am (Fly `fra`, Neon, R2, Resend, CI). Этапы 0–2, 4–10 закрыты; 3 — хвост 3.13 VPOS; **11** — A и B ждут owner-checks. Дальше волна C (11.12) или `/deploy` B по апруву.
+Сайт на https://parkour.am (Fly `fra`, Neon, R2, Resend, CI). Этапы 0–2, 4–10 закрыты; 3 — хвост 3.13 VPOS; **11** — A+B на проде, ждут owner-checks. Дальше `/spec 11.12` (волна C).
 
 ## Статус
 
 | Параметр | Значение |
 |---|---|
 | Текущий этап | 11 — A+B owner-checks; C не начата |
-| Последнее обновление | 2026-12-04, REVIEW волны B |
+| Последнее обновление | 2026-12-04, Deploy волны B |
 | База REVIEW этапа | `903a762` (после REVIEW волны B + CI) |
 | Ветка | `master` |
 | Адрес сайта | https://parkour.am |
@@ -52,6 +52,7 @@
 
 ## Сделано (последние 5)
 
+- 2026-12-04 | Deploy волны B | Fly Deploy ok, `release_command` migrate; smoke EN/HY/RU школа, admin cash→login, cabinet school→login, cash-confirm 200; Sentry prod 2h без ошибок | Actions `47282952102` / SHA `0f3bd47`
 - 2026-12-04 | REVIEW волны B этапа 11 (11.10–11.11, `79bedc6..HEAD`) | без bugbot/security; crit-audit CLEAN; cash zone + e2e permissions PASS | `5a27b01` / `6d370cf` |
 - 2026-12-03 | 11.11 стопер/лестница | `0023`, remind/escalate, cash/scan hold | `034ea66` / `3d269fd`
 - 2026-12-03 | 11.10 наличные | `0022`, receive→confirm→deposit→settle | `59479ef`
