@@ -32,7 +32,8 @@
 - 11.13: `0025_school_payouts` — tax/coach rate versions, payouts, withhold snapshots; gross = session_scan|manual на слотах тренера × ставка; налог Σ floor(gross×bps/10000) на дату конца периода; удержание = unsettled cash (нет admin_confirmed), без auto-settle; `/admin/school/{tax-rates,payouts}`; ЛК `/cabinet/school/coach/{payouts,contract,act}` заглушки; откат `0025_down.sql`.
 - 11.14 (волна E) — **бэклог**: банковской выписки нет; не стартовать `/spec` без образца CSV/Excel. Суть: импорт → сопоставление с платежами → расхождения → выгрузка бухгалтеру (`questions.md`).
 - 11.15a GREEN: `0026_users_phone_unique` — E.164 normalize (`validation/phone`), partial unique `users_phone_live_key`, `schoolReady` → `phone_required`, conflict `phone_taken` (cabinet/admin); `guardian_phone` без unique; откат `0026_down.sql`.
-- 11.15b: confirm/paid payout → `cash_hold` если `getCoachCashRestriction.cashBlocked`; draft/cancel можно; hold снимается после deposit (computed). Очередь F: воронка → офлайн → рассылки.
+- 11.15b: confirm/paid payout → `cash_hold` если `getCoachCashRestriction.cashBlocked`; draft/cancel можно; hold снимается после deposit (computed).
+- 11.15c: `/admin/school/funnel` + `schoolFunnel` сегменты (active_package/churned/trial_*/no_phone/no_trial); `funnelSegmentUserIds` для 11.15e. Очередь F: офлайн → рассылки.
 - Не смешивать с событием федерации (`events`) без явной задачи: слоты школы — свои таблицы.
 
 ## Волонтёрство

@@ -26,12 +26,12 @@ async function staff(last: string, kind: 'trainer' | 'judge', isPublic: boolean)
 	await sql`insert into staff_profiles (user_id, kind, category, bio, is_public)
 		values (${id}, ${kind}, ${`Category ${last}`}, ${sql.json({ en: `About ${last}`, ru: `О ${last}` })},
 		${isPublic})`;
-	return { email, name: `Tigran ${last}-${TAG}` };
+	return { email, name: `Tigran ${last}-${TAG}`, phone };
 }
 
-let coach = { email: '', name: '' };
-let judge = { email: '', name: '' };
-let hidden = { email: '', name: '' };
+let coach = { email: '', name: '', phone: '' };
+let judge = { email: '', name: '', phone: '' };
+let hidden = { email: '', name: '', phone: '' };
 
 test.beforeAll(async () => {
 	coach = await staff('Coach', 'trainer', true);
@@ -62,7 +62,7 @@ test('coaches and judges in two sections; hidden profile and contacts are not sh
 	await expect(coaches.getByText(judge.name)).toHaveCount(0);
 
 	const html = await page.content();
-	for (const secret of [hidden.name, coach.email, PHONE, '1990-02-03', ...ids])
+	for (const secret of [hidden.name, coach.email, coach.phone, '1990-02-03', ...ids])
 		expect(html).not.toContain(secret);
 });
 
