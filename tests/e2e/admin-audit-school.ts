@@ -328,6 +328,21 @@ export function schoolActions(
 					${sql.json({ cashSaleIds: [] })}, ${admin.id})
 				returning id`;
 			await post('/admin/school/payouts?/cancel', { payoutId: payout.id });
+		},
+		'/admin/school/mailings?/send': async () => {
+			/* Phone + no trial/package → no_trial; keeps the blast small amid parallel e2e users. */
+			const phone = `+374 10 ${String(Math.floor(Math.random() * 1e6)).padStart(6, '0')}`;
+			await sql`
+				insert into users
+					(email, name, first_name, last_name, birth_date, email_verified, role, status, phone)
+				values (${`e2e-mail-pupil-${crypto.randomUUID()}@example.com`}, 'Mail Pupil', 'Mail',
+					'Pupil', '2010-01-01', true, 'member', 'active', ${phone})`;
+			await post('/admin/school/mailings?/send', {
+				segment: 'no_trial',
+				subject: 'E2e audit mailing',
+				html: '<p>Audit blast</p>',
+				text: 'Audit blast'
+			});
 		}
 	};
 }
