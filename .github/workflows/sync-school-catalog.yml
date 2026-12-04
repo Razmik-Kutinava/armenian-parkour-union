@@ -26,5 +26,5 @@ jobs:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
           set -euo pipefail
-          URL=$(flyctl ssh console -a parkour-am -C 'printenv DATABASE_URL')
+          URL=$(flyctl ssh console -a armenian-parkour-union -C 'printenv DATABASE_URL')
           DATABASE_URL="$URL" npx tsx scripts/sync-school-catalog.ts
