@@ -1,4 +1,6 @@
+import { and, eq } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
+import { auditLog } from '../../db/schema/service';
 import { insertUser, testDb, testDbUrl } from '../../db/test-db';
 import { sanitizeMarketingHtml, sendSchoolMarketing } from './marketing-mail';
 
@@ -65,6 +67,47 @@ describe.skipIf(!testDbUrl)('sendSchoolMarketing', () => {
 					{ ip: null, send: async () => undefined, now: NOW }
 				)
 			).toEqual({ ok: false, reason: 'invalid' });
+		});
+	});
+
+	it('send writes audit with null entityId and segment in after', async () => {
+		await inRollback(async (tx) => {
+			const admin = await insertUser(tx, { role: 'admin', emailVerified: true });
+			await insertUser(tx, { role: 'member', emailVerified: true, phone: null });
+			const sent: string[] = [];
+			const result = await sendSchoolMarketing(
+				tx,
+				{ id: admin.id, role: 'admin' },
+				{
+					segment: 'no_phone',
+					subject: 'Blast',
+					html: '<p>Hi</p>',
+					text: 'Hi',
+					dryRun: false
+				},
+				{
+					ip: '127.0.0.1',
+					send: async (mail) => {
+						sent.push(mail.to);
+					},
+					now: NOW
+				}
+			);
+			expect(result.ok).toBe(true);
+			if (result.ok) expect(result.sent).toBeGreaterThanOrEqual(1);
+			expect(sent.length).toBeGreaterThanOrEqual(1);
+
+			const [entry] = await tx
+				.select()
+				.from(auditLog)
+				.where(
+					and(eq(auditLog.actorId, admin.id), eq(auditLog.action, 'school_marketing.send'))
+				);
+			expect(entry).toMatchObject({
+				entityType: 'school_funnel',
+				entityId: null,
+				after: expect.objectContaining({ segment: 'no_phone', subject: 'Blast' })
+			});
 		});
 	});
 });

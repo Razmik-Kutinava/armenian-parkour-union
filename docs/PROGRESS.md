@@ -13,7 +13,7 @@
 | Параметр | Значение |
 |---|---|
 | Текущий этап | 11 — F 11.15a–e GREEN |
-| Последнее обновление | 2026-12-04, CI audit mailings?/send |
+| Последнее обновление | 2026-12-04, fix marketing audit entityId |
 | База REVIEW этапа | `903a762` (после REVIEW волны B + CI) |
 | Ветка | `master` |
 | Адрес сайта | https://parkour.am |

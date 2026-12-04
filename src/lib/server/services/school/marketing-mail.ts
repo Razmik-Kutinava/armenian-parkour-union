@@ -79,7 +79,7 @@ export async function sendSchoolMarketing(
 		actorId: actor.id,
 		action: 'school_marketing.send',
 		entityType: 'school_funnel',
-		entityId: segment,
+		/* Segment is not a UUID; keep it in after only. */
 		after: { segment, subject, count: ids.length, sent },
 		ip: deps.ip
 	});
