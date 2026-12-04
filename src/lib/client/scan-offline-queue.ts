@@ -33,10 +33,7 @@ function txDone(tx: IDBTransaction): Promise<void> {
 	});
 }
 
-export async function enqueueScan(input: {
-	slotId: string;
-	token: string;
-}): Promise<QueuedScan> {
+export async function enqueueScan(input: { slotId: string; token: string }): Promise<QueuedScan> {
 	const row: QueuedScan = {
 		id: crypto.randomUUID(),
 		slotId: input.slotId,

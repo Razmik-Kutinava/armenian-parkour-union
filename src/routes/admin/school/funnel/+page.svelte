@@ -15,7 +15,9 @@
 		<li>
 			<a
 				href="/admin/school/funnel"
-				class="rounded-md border border-line px-3 py-2 {!data.segment ? 'bg-ink-900 text-white' : ''}"
+				class="rounded-md border border-line px-3 py-2 {!data.segment
+					? 'bg-ink-900 text-surface'
+					: ''}"
 			>
 				{t('school.funnel.all')}
 			</a>
@@ -25,7 +27,7 @@
 				<a
 					href="/admin/school/funnel?segment={seg}"
 					class="rounded-md border border-line px-3 py-2 {data.segment === seg
-						? 'bg-ink-900 text-white'
+						? 'bg-ink-900 text-surface'
 						: ''}"
 				>
 					{t(`school.funnel.seg.${seg}`)} ({data.counts[seg]})

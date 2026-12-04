@@ -152,7 +152,8 @@ export const ADMIN_AUDIT = {
 	'/admin/school/payouts?/draft': ['school_payout.draft'],
 	'/admin/school/payouts?/confirm': ['school_payout.confirm'],
 	'/admin/school/payouts?/paid': ['school_payout.paid'],
-	'/admin/school/payouts?/cancel': ['school_payout.cancel']
+	'/admin/school/payouts?/cancel': ['school_payout.cancel'],
+	'/admin/school/mailings?/send': ['school_marketing.send']
 } as const;
 
 export type AdminAction = keyof typeof ADMIN_AUDIT;
@@ -163,7 +164,9 @@ export const NOT_AUDITED = {
 	'/admin/media?/sign':
 		'only issues an upload link; the file enters the library at complete (media.upload)',
 	'/admin/training/[id]/lessons/[lessonId]?/pdfSign':
-		'only issues an upload link; the file is attached at pdfComplete (course_lesson.update)'
+		'only issues an upload link; the file is attached at pdfComplete (course_lesson.update)',
+	'/admin/school/mailings?/preview':
+		'dry-run recipient count only; the blast is audited at mailings?/send'
 } as const satisfies Record<string, string>;
 
 export type NotAuditedAction = keyof typeof NOT_AUDITED;

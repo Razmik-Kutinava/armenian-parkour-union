@@ -14,13 +14,7 @@ import { isYmd } from './yerevan-period';
 
 export type DraftInput = { coachUserId: string; periodFrom: string; periodTo: string };
 export type PayoutFail =
-	| 'forbidden'
-	| 'invalid'
-	| 'not_found'
-	| 'no_rate'
-	| 'bad_status'
-	| 'exists'
-	| 'cash_hold';
+	'forbidden' | 'invalid' | 'not_found' | 'no_rate' | 'bad_status' | 'exists' | 'cash_hold';
 export type PayoutResult = { ok: true; id: string } | { ok: false; reason: PayoutFail };
 export type OkOnly = { ok: true } | { ok: false; reason: PayoutFail };
 

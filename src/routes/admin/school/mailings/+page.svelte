@@ -34,16 +34,25 @@
 		</label>
 		<label class="flex flex-col gap-1">
 			<span>{t('school.mailings.subject')}</span>
-			<input name="subject" required maxlength="200" class="min-h-11 rounded-md border border-line px-3" />
+			<input
+				name="subject"
+				required
+				maxlength="200"
+				class="min-h-11 rounded-md border border-line px-3"
+			/>
 		</label>
 		<label class="flex flex-col gap-1">
 			<span>{t('school.mailings.text')}</span>
-			<textarea name="text" required rows="4" class="rounded-md border border-line px-3 py-2"></textarea>
+			<textarea name="text" required rows="4" class="rounded-md border border-line px-3 py-2"
+			></textarea>
 		</label>
 		<label class="flex flex-col gap-1">
 			<span>{t('school.mailings.html')}</span>
-			<textarea name="html" required rows="10" class="rounded-md border border-line px-3 py-2 font-mono text-sm"
-			></textarea>
+			<textarea
+				name="html"
+				required
+				rows="10"
+				class="font-mono rounded-md border border-line px-3 py-2 text-sm"></textarea>
 		</label>
 		<div class="flex flex-wrap gap-3">
 			<button
@@ -56,7 +65,7 @@
 			<button
 				type="submit"
 				formaction="?/send"
-				class="min-h-11 rounded-md bg-ink-900 px-4 font-bold text-white"
+				class="min-h-11 rounded-md bg-ink-900 px-4 font-bold text-surface"
 			>
 				{t('school.mailings.sendBtn')}
 			</button>

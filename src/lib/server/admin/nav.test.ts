@@ -56,7 +56,7 @@ describe('adminNav', () => {
 
 	it('admin: every section, system group last', () => {
 		const all = hrefs('admin');
-		expect(all).toHaveLength(39);
+		expect(all).toHaveLength(41);
 		expect(all).toContain('/admin/training/access');
 		expect(all).toContain('/admin/training/practice');
 		expect(all).toContain('/admin/training/attempts');
@@ -73,6 +73,8 @@ describe('adminNav', () => {
 		expect(all).toContain('/admin/school/packages');
 		expect(all).toContain('/admin/school/tax-rates');
 		expect(all).toContain('/admin/school/payouts');
+		expect(all).toContain('/admin/school/funnel');
+		expect(all).toContain('/admin/school/mailings');
 		expect(all.slice(-3)).toEqual(['/admin/settings', '/admin/audit', '/admin/roles']);
 		expect(groups('admin')).toEqual([
 			'admin.group.overview',
