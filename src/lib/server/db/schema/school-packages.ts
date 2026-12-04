@@ -54,6 +54,9 @@ export const schoolPackages = pgTable(
 		remindedRemaining2At: timestamp('reminded_remaining_2_at', { withTimezone: true }),
 		reminded14At: timestamp('reminded_14_at', { withTimezone: true }),
 		reminded3At: timestamp('reminded_3_at', { withTimezone: true }),
+		/** Wave C: one freeze per package; active while `frozen_until` > now. */
+		frozenAt: timestamp('frozen_at', { withTimezone: true }),
+		frozenUntil: timestamp('frozen_until', { withTimezone: true }),
 		createdAt: createdAt(),
 		updatedAt: updatedAt()
 	},
@@ -70,6 +73,10 @@ export const schoolPackages = pgTable(
 		check(
 			'school_packages_ends_after_starts',
 			sql`${t.startsAt} IS NULL OR ${t.endsAt} IS NULL OR ${t.endsAt} >= ${t.startsAt}`
+		),
+		check(
+			'school_packages_freeze_window',
+			sql`(${t.frozenAt} IS NULL AND ${t.frozenUntil} IS NULL) OR (${t.frozenAt} IS NOT NULL AND ${t.frozenUntil} IS NOT NULL AND ${t.frozenUntil} > ${t.frozenAt}) OR (${t.frozenAt} IS NOT NULL AND ${t.frozenUntil} IS NULL)`
 		)
 	]
 );

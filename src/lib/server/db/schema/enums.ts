@@ -128,5 +128,9 @@ export const schoolLedgerType = pgEnum('school_ledger_type', [
 	'trial_consumed',
 	'open_free_attend',
 	'attend_repeat',
-	'reversal'
+	'reversal',
+	'package_freeze',
+	'package_unfreeze',
+	'package_extend_manual',
+	'package_extend_weather'
 ]);

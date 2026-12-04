@@ -5,6 +5,7 @@ import {
 	index,
 	pgTable,
 	smallint,
+	text,
 	time,
 	timestamp,
 	uniqueIndex,
@@ -77,6 +78,8 @@ export const schoolSlots = pgTable(
 		kind: schoolSlotKind('kind').notNull().default('regular'),
 		capacity: smallint('capacity'),
 		cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+		/** Wave C: `weather` | `other` (validated in services). */
+		cancelReason: text('cancel_reason'),
 		rescheduledFromId: uuid('rescheduled_from_id').references((): AnyPgColumn => schoolSlots.id),
 		createdAt: createdAt(),
 		updatedAt: updatedAt()
