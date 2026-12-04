@@ -14,13 +14,7 @@ import { schoolSlots } from '../../db/schema/school-schedule';
 import { bornYearsAgo } from '../consents/test-support';
 import { insertCertificate } from '../exams/test-support';
 import { setCoachRateVersion } from './coach-rates';
-import {
-	cancelPayout,
-	confirmPayout,
-	draftPayout,
-	listOwnPayouts,
-	markPayoutPaid
-} from './payout';
+import { cancelPayout, confirmPayout, draftPayout, listOwnPayouts, markPayoutPaid } from './payout';
 import { addTaxRateVersion } from './tax-rates';
 
 /* 11.13: payout = sessions×rate − taxes − unsettled cash; draft→confirmed→paid. */
@@ -269,12 +263,9 @@ describe.skipIf(!testDbUrl)('school: payouts', () => {
 				currency: 'AMD'
 			});
 
-			const confirmed = await confirmPayout(
-				tx,
-				{ id: admin.id, role: 'admin' },
-				drafted.id,
-				{ ip: null }
-			);
+			const confirmed = await confirmPayout(tx, { id: admin.id, role: 'admin' }, drafted.id, {
+				ip: null
+			});
 			expect(confirmed).toEqual({ ok: true });
 			const withholds = await tx
 				.select()
@@ -289,12 +280,9 @@ describe.skipIf(!testDbUrl)('school: payouts', () => {
 				.where(eq(schoolCashSales.id, sale.id));
 			expect(stillOpen.adminConfirmedAt).toBeNull();
 
-			const paid = await markPayoutPaid(
-				tx,
-				{ id: admin.id, role: 'admin' },
-				drafted.id,
-				{ ip: null }
-			);
+			const paid = await markPayoutPaid(tx, { id: admin.id, role: 'admin' }, drafted.id, {
+				ip: null
+			});
 			expect(paid).toEqual({ ok: true });
 
 			const own = await listOwnPayouts(tx, { id: coach.id, role: 'member' });
@@ -329,9 +317,9 @@ describe.skipIf(!testDbUrl)('school: payouts', () => {
 				{ ip: null }
 			);
 			if (!drafted.ok) throw new Error('draft');
-			expect(await cancelPayout(tx, { id: admin.id, role: 'admin' }, drafted.id, { ip: null })).toEqual(
-				{ ok: true }
-			);
+			expect(
+				await cancelPayout(tx, { id: admin.id, role: 'admin' }, drafted.id, { ip: null })
+			).toEqual({ ok: true });
 			const [row] = await tx.select().from(schoolPayouts).where(eq(schoolPayouts.id, drafted.id));
 			expect(row.status).toBe('cancelled');
 		});

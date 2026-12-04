@@ -21,6 +21,11 @@
 	<div class="flex flex-col gap-2">
 		<h1 class="text-3xl font-bold text-ink-900">{t('cabinet.school.coachTitle')}</h1>
 		<p class="text-ink-700">{t('cabinet.school.coachLead')}</p>
+		<p>
+			<a class="underline" href={localizePath('/cabinet/school/coach/payouts', currentLocale())}>
+				{t('cabinet.school.payoutsNav')}
+			</a>
+		</p>
 	</div>
 
 	<section class="flex flex-col gap-3">

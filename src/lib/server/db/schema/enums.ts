@@ -134,3 +134,9 @@ export const schoolLedgerType = pgEnum('school_ledger_type', [
 	'package_extend_manual',
 	'package_extend_weather'
 ]);
+export const schoolPayoutStatus = pgEnum('school_payout_status', [
+	'draft',
+	'confirmed',
+	'paid',
+	'cancelled'
+]);

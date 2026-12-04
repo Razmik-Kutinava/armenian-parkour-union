@@ -158,6 +158,80 @@ export function schoolActions(
 					${crypto.randomUUID()}, now() + interval '7 days', now(), now() + interval '2 days', now())
 				returning id`;
 			await post('/admin/school/cash?/settle', { saleId: sale.id });
+		},
+		'/admin/school/tax-rates?/add': () =>
+			post('/admin/school/tax-rates?/add', {
+				code: `t_${tag().replace(/-/g, '').slice(0, 6)}`,
+				nameEn: 'Audit tax',
+				rateBps: '1000',
+				validFrom: '2026-01-01'
+			}),
+		'/admin/school/payouts?/setRate': async () =>
+			post('/admin/school/payouts?/setRate', {
+				coachUserId: await trainerOnce(),
+				amountMinor: '1000',
+				validFrom: '2026-01-01'
+			}),
+		'/admin/school/payouts?/draft': async () => {
+			const tid = await trainerOnce();
+			await sql`
+				update school_coach_rate_versions set valid_to = '2026-01-01'
+				where coach_user_id = ${tid} and valid_to is null`;
+			await sql`
+				insert into school_coach_rate_versions
+					(coach_user_id, amount_minor, currency, valid_from)
+				values (${tid}, 1000, 'AMD', '2026-01-01')`;
+			await post('/admin/school/payouts?/draft', {
+				coachUserId: tid,
+				periodFrom: '2026-11-01',
+				periodTo: '2026-11-30'
+			});
+		},
+		'/admin/school/payouts?/confirm': async () => {
+			const tid = await trainerOnce();
+			const [admin] =
+				await sql`select id from users where role = 'admin' and deleted_at is null limit 1`;
+			await sql`
+				insert into school_coach_rate_versions (coach_user_id, amount_minor, currency, valid_from)
+				select ${tid}, 1000, 'AMD', '2026-01-01'
+				where not exists (
+					select 1 from school_coach_rate_versions
+					where coach_user_id = ${tid} and valid_to is null
+				)`;
+			const [payout] = await sql`
+				insert into school_payouts
+					(coach_user_id, period_from, period_to, status, sessions_count, gross_minor, tax_minor,
+					 withhold_minor, net_minor, currency, rates_snapshot, created_by)
+				values (${tid}, '2026-11-01', '2026-11-30', 'draft', 0, 0, 0, 0, 0, 'AMD',
+					${sql.json({ cashSaleIds: [] })}, ${admin.id})
+				returning id`;
+			await post('/admin/school/payouts?/confirm', { payoutId: payout.id });
+		},
+		'/admin/school/payouts?/paid': async () => {
+			const tid = await trainerOnce();
+			const [admin] =
+				await sql`select id from users where role = 'admin' and deleted_at is null limit 1`;
+			const [payout] = await sql`
+				insert into school_payouts
+					(coach_user_id, period_from, period_to, status, sessions_count, gross_minor, tax_minor,
+					 withhold_minor, net_minor, currency, rates_snapshot, created_by, confirmed_at, confirmed_by)
+				values (${tid}, '2026-10-01', '2026-10-31', 'confirmed', 0, 0, 0, 0, 0, 'AMD',
+					${sql.json({ cashSaleIds: [] })}, ${admin.id}, now(), ${admin.id})
+				returning id`;
+			await post('/admin/school/payouts?/paid', { payoutId: payout.id });
+		},
+		'/admin/school/payouts?/cancel': async () => {
+			const tid = await trainerOnce();
+			const [admin] =
+				await sql`select id from users where role = 'admin' and deleted_at is null limit 1`;
+			const [payout] = await sql`
+				insert into school_payouts
+					(coach_user_id, period_from, period_to, status, sessions_count, gross_minor, tax_minor,
+					 withhold_minor, net_minor, currency, rates_snapshot, created_by)
+				values (${tid}, '2026-09-01', '2026-09-30', 'draft', 0, 0, 0, 0, 0, 'AMD',
+					${sql.json({ cashSaleIds: [] })}, ${admin.id})
+				returning id`;
+			await post('/admin/school/payouts?/cancel', { payoutId: payout.id });
 		}
 	};
 }

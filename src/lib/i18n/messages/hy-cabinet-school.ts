@@ -125,5 +125,18 @@ export const hyCabinetSchool = {
 	'cabinet.school.coachCashError.ready': 'Աշակերտը դեռ պատրաստ չէ դպրոցին։',
 	'cabinet.school.coachCashError.already': 'Աշակերտն արդեն ունի pending կամ active փաթեթ։',
 	'cabinet.school.coachCashError.product': 'Սակագինը հասանելի չէ։',
-	'cabinet.school.coachCashError.deposit': 'Չհաջողվեց նշել մուծումը։'
+	'cabinet.school.coachCashError.deposit': 'Չհաջողվեց նշել մուծումը։',
+	'cabinet.school.payoutsNav': 'Վճարումներ',
+	'cabinet.school.payoutsTitle': 'Իմ վճարումները',
+	'cabinet.school.payoutsLead': 'Ձեր մարզումների վճարումների հաշվարկներ։',
+	'cabinet.school.payoutsList': 'Վճարումների պատմություն',
+	'cabinet.school.payoutsEmpty': 'Դեռ վճարումներ չկան։',
+	'cabinet.school.payoutsSessions': 'Պարապմունքներ',
+	'cabinet.school.legalTitle': 'Փաստաթղթեր',
+	'cabinet.school.legalLead': 'Պայմանագրի և ակտի ժամանակավոր էջեր մինչև իրավական տեքստերը։',
+	'cabinet.school.contractLink': 'Մարզիչի պայմանագիր (ժամանակավոր)',
+	'cabinet.school.actLink': 'Ակտ (ժամանակավոր)',
+	'cabinet.school.contractTitle': 'Մարզիչի պայմանագիր',
+	'cabinet.school.actTitle': 'Ակտ',
+	'cabinet.school.legalStub': 'Իրավական տեքստը կհրապարակվի ավելի ուշ։ Սա ժամանակավոր էջ է։'
 } as const;

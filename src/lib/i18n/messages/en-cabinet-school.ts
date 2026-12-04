@@ -126,5 +126,18 @@ export const enCabinetSchool = {
 	'cabinet.school.coachCashError.ready': 'Pupil is not ready for school yet.',
 	'cabinet.school.coachCashError.already': 'Pupil already has a pending or active package.',
 	'cabinet.school.coachCashError.product': 'Tariff unavailable.',
-	'cabinet.school.coachCashError.deposit': 'Could not mark the deposit.'
+	'cabinet.school.coachCashError.deposit': 'Could not mark the deposit.',
+	'cabinet.school.payoutsNav': 'Payouts',
+	'cabinet.school.payoutsTitle': 'My payouts',
+	'cabinet.school.payoutsLead': 'Calculated payouts for your coaching sessions.',
+	'cabinet.school.payoutsList': 'Payout history',
+	'cabinet.school.payoutsEmpty': 'No payouts yet.',
+	'cabinet.school.payoutsSessions': 'Sessions',
+	'cabinet.school.legalTitle': 'Documents',
+	'cabinet.school.legalLead': 'Contract and act stubs until legal texts arrive.',
+	'cabinet.school.contractLink': 'Coach contract (stub)',
+	'cabinet.school.actLink': 'Act (stub)',
+	'cabinet.school.contractTitle': 'Coach contract',
+	'cabinet.school.actTitle': 'Act',
+	'cabinet.school.legalStub': 'Legal text will be published later. This page is a placeholder.'
 } as const;

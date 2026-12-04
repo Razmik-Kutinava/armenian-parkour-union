@@ -142,7 +142,13 @@ export const ADMIN_AUDIT = {
 	'/admin/school/groups/[id]?/update': ['school_group.update'],
 	'/admin/school/templates/new?/default': ['school_slot_template.create'],
 	'/admin/school/templates/[id]?/update': ['school_slot_template.update'],
-	'/admin/school/cash?/settle': ['school_cash.settle']
+	'/admin/school/cash?/settle': ['school_cash.settle'],
+	'/admin/school/tax-rates?/add': ['school_tax_rate.add'],
+	'/admin/school/payouts?/setRate': ['school_coach_rate.set'],
+	'/admin/school/payouts?/draft': ['school_payout.draft'],
+	'/admin/school/payouts?/confirm': ['school_payout.confirm'],
+	'/admin/school/payouts?/paid': ['school_payout.paid'],
+	'/admin/school/payouts?/cancel': ['school_payout.cancel']
 } as const;
 
 export type AdminAction = keyof typeof ADMIN_AUDIT;

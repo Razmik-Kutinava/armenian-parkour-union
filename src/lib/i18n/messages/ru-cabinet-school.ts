@@ -125,5 +125,18 @@ export const ruCabinetSchool = {
 	'cabinet.school.coachCashError.ready': 'Ученик ещё не готов к школе.',
 	'cabinet.school.coachCashError.already': 'У ученика уже есть pending или active пакет.',
 	'cabinet.school.coachCashError.product': 'Тариф недоступен.',
-	'cabinet.school.coachCashError.deposit': 'Не удалось отметить внесение.'
+	'cabinet.school.coachCashError.deposit': 'Не удалось отметить внесение.',
+	'cabinet.school.payoutsNav': 'Выплаты',
+	'cabinet.school.payoutsTitle': 'Мои выплаты',
+	'cabinet.school.payoutsLead': 'Расчёты выплат за ваши тренировки.',
+	'cabinet.school.payoutsList': 'История выплат',
+	'cabinet.school.payoutsEmpty': 'Выплат пока нет.',
+	'cabinet.school.payoutsSessions': 'Занятия',
+	'cabinet.school.legalTitle': 'Документы',
+	'cabinet.school.legalLead': 'Заглушки договора и акта до юртекстов.',
+	'cabinet.school.contractLink': 'Договор тренера (заглушка)',
+	'cabinet.school.actLink': 'Акт (заглушка)',
+	'cabinet.school.contractTitle': 'Договор тренера',
+	'cabinet.school.actTitle': 'Акт',
+	'cabinet.school.legalStub': 'Юридический текст появится позже. Это заглушка.'
 } as const;

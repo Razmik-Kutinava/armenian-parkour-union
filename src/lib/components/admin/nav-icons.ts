@@ -11,6 +11,8 @@ import Coins from '@lucide/svelte/icons/coins';
 import CreditCard from '@lucide/svelte/icons/credit-card';
 import FileCheck from '@lucide/svelte/icons/file-check';
 import FileText from '@lucide/svelte/icons/file-text';
+import Percent from '@lucide/svelte/icons/percent';
+import Wallet from '@lucide/svelte/icons/wallet';
 import GalleryHorizontal from '@lucide/svelte/icons/gallery-horizontal';
 import GraduationCap from '@lucide/svelte/icons/graduation-cap';
 import HandHeart from '@lucide/svelte/icons/hand-heart';
@@ -70,6 +72,8 @@ export const navIcons: Record<AdminIcon, LucideIcon> = {
 	schoolTemplates: CalendarClock,
 	schoolCash: Banknote,
 	schoolPupilPackages: Ticket,
+	schoolTaxRates: Percent,
+	schoolPayouts: Wallet,
 	settings: Settings,
 	audit: ScrollText,
 	roles: ShieldCheck

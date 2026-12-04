@@ -995,6 +995,15 @@
 | admin_confirmed_at, admin_confirmed_by | settle админом | |
 | coach_deposit_reminded_at, admin_escalated_at | timestamptz null | 11.11: одноразовые письма (миграция `0023_school_cash_stopper`) |
 
+### `school_tax_rate_versions` / `school_coach_rate_versions` / `school_payouts` / `school_payout_withholds`
+Выплаты тренерам (волна D, миграция `0025_school_payouts`, откат `scripts/rollback/0025_down.sql`). Enum `school_payout_status`: `draft|confirmed|paid|cancelled`.
+| Таблица | Суть |
+|---|---|
+| `school_tax_rate_versions` | code, name jsonb, rate_bps, valid_from/to; одна open-версия на code |
+| `school_coach_rate_versions` | coach_user_id, amount_minor/занятие, currency, valid_from/to |
+| `school_payouts` | период, sessions/gross/tax/withhold/net, rates_snapshot jsonb, stamps confirm/paid |
+| `school_payout_withholds` | снимок unsettled cash_sale при confirm (без auto-settle) |
+
 Настройки горизонта слотов, TTL QR и т. п. — ключ `site_settings.school` (seed / админка, не колонки этой миграции).
 
 ## Карта связей
