@@ -9,14 +9,14 @@ if (!process.env.DATABASE_URL && existsSync('.env')) process.loadEnvFile('.env')
 const sql = postgres(process.env.DATABASE_URL ?? '', { max: 1, onnotice: () => {} });
 
 const TAG = `e2e-team-${crypto.randomUUID().slice(0, 8)}`;
-const PHONE = '+37499000888';
 const ids: string[] = [];
 
 async function staff(last: string, kind: 'trainer' | 'judge', isPublic: boolean) {
 	const email = `${TAG}-${last.toLowerCase()}@example.com`;
+	const phone = `+3749${crypto.randomUUID().replace(/\D/g, '').slice(0, 7).padEnd(7, '0')}`;
 	const [user] = await sql`insert into users (email, name, first_name, last_name, birth_date,
 		phone, locale) values (${email}, ${TAG}, 'Tigran', ${`${last}-${TAG}`}, '1990-02-03',
-		${PHONE}, 'en') returning id`;
+		${phone}, 'en') returning id`;
 	const id = user.id as string;
 	ids.push(id);
 	const token = crypto.randomUUID().replaceAll('-', '');

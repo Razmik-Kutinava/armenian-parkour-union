@@ -31,7 +31,6 @@ describe.skipIf(!testDbUrl)('listPublicStaff', () => {
 			lastName: `Staff-${tag}`,
 			avatarKey: `avatars/${tag}.webp`,
 			showAvatar: true,
-			phone: '+37499000555',
 			...p.user
 		});
 		const admin = await insertStaff(tx, 'admin');
@@ -135,18 +134,13 @@ describe.skipIf(!testDbUrl)('listPublicStaff', () => {
 
 	it('gives nothing beyond the card: no contacts, birth date, ids or licence number', async () => {
 		await inRollback(async (tx) => {
-			const coach = await person(tx);
+			const phone = `+37499${crypto.randomUUID().replace(/\D/g, '').slice(0, 6).padEnd(6, '0')}`;
+			const coach = await person(tx, { user: { phone } });
 			const team = await listPublicStaff(tx, 'en', NOW);
 			const card = find(team.trainers, coach.name)!;
 			expect(Object.keys(card).sort()).toEqual(['avatarKey', 'bio', 'category', 'name']);
 			const json = JSON.stringify(team);
-			for (const secret of [
-				coach.email,
-				coach.id,
-				'+37499000555',
-				'1990-01-01',
-				`LIC-${coach.tag}`
-			])
+			for (const secret of [coach.email, coach.id, phone, '1990-01-01', `LIC-${coach.tag}`])
 				expect(json).not.toContain(secret);
 		});
 	});

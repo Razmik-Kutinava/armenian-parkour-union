@@ -117,7 +117,7 @@ test('profile: save the fields; birth date is shown, not edited', async ({ page 
 	expect(row).toEqual({
 		city: 'Gyumri',
 		bio: 'Traceur from Gyumri',
-		phone: '+374 91 123456',
+		phone: '+37491123456',
 		birth: '1990-01-01'
 	});
 
