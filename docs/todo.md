@@ -41,7 +41,7 @@ PASS 6/6. Миграция `0027` на `parkour_dev` применена.
 - [x] SPEC
 - [x] RED
 - [x] GREEN
-- [ ] push / CI status
+- [x] push / CI status (не ждать CI)
 
 ## Готово, когда
 

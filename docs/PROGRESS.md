@@ -39,7 +39,7 @@
 ## В работе
 
 - A каталог: `fb200b8`, `parkour_dev` sync OK; **prod** sync — нужен `fly` / `PROD_DATABASE_URL`.
-- B выплаты manual adjustments — GREEN (push); `0027` на dev.
+- B выплаты manual adjustments — GREEN `234a3f3` (push); `0027` на dev.
 
 ## Открытые вопросы (этап 11 и хвосты)
 
