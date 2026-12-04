@@ -36,6 +36,7 @@
 - 11.15c: `/admin/school/funnel` + `schoolFunnel` сегменты; `funnelSegmentUserIds` для рассылок.
 - 11.15d: IndexedDB очередь сканов (`scan-offline-queue`) на `CoachScanner`; flush при `online`.
 - 11.15e: `/admin/school/mailings` HTML+text → Resend по сегменту; sanitize; rate `marketingBlastPerAdmin`; audit `school_marketing.send`.
+- Каталог § 5.1: seed `onConflictDoNothing`; рассинхрон чинить `syncSeedSchoolProducts` / `npx tsx scripts/sync-school-catalog.ts` только после `go` (не трогает чужие codes). Главная: карточка → `/cabinet/school?product=<code>`.
 - Не смешивать с событием федерации (`events`) без явной задачи: слоты школы — свои таблицы.
 
 ## Волонтёрство

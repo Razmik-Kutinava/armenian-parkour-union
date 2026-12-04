@@ -51,6 +51,7 @@ describe.skipIf(!testDbUrl)('school: home catalog', () => {
 			const ours = rows.filter((r) => r.title === 'Разовое А' || r.title === 'Пакет Б');
 			expect(ours.map((r) => r.title)).toEqual(['Разовое А', 'Пакет Б']);
 			expect(ours[0]).toMatchObject({
+				code: expect.stringMatching(/^h_a_/),
 				sessionsCount: 1,
 				durationDays: null,
 				amountMinor: 5_000,

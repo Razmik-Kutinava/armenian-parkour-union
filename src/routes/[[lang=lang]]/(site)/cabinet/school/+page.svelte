@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
 	import { formatPrice } from '#lib/money.ts';
 	import { currentLocale, t } from '#lib/i18n/index.svelte.ts';
 	import type { PageProps } from './$types';
@@ -10,6 +11,7 @@
 	let { data, form }: PageProps = $props();
 	const canBuy = $derived(data.ready === 'ok' && (!data.live || data.live.status === 'pending'));
 	const canAct = $derived(data.ready === 'ok');
+	const focusProduct = $derived(page.url.searchParams.get('product'));
 </script>
 
 <svelte:head>
@@ -112,7 +114,11 @@
 			<ul class="flex flex-col gap-3">
 				{#each data.products as product (product.id)}
 					<li
-						class="flex flex-col gap-3 rounded-md border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between"
+						id="product-{product.code}"
+						class="flex flex-col gap-3 rounded-md border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between {focusProduct ===
+						product.code
+							? 'border-accent-500 ring-2 ring-accent-500/40'
+							: 'border-line'}"
 					>
 						<div class="flex flex-col gap-1">
 							<p class="font-bold text-ink-900">{product.title}</p>

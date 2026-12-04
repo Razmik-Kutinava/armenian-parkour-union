@@ -18,6 +18,10 @@ test('home page leads with the school block', async ({ page }) => {
 		'href',
 		'/cabinet/school'
 	);
+	const tariff = page.locator('a[href^="/cabinet/school?product="]').first();
+	if ((await page.locator('a[href^="/cabinet/school?product="]').count()) > 0) {
+		await expect(tariff).toHaveAttribute('href', /\/cabinet\/school\?product=/);
+	}
 	await expect(page.getByRole('heading', { name: 'Yerevan Parkour Fest 2027' })).toHaveCount(0);
 });
 

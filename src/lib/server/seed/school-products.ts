@@ -66,3 +66,32 @@ export async function seedSchoolProducts(db: LimitDb): Promise<string[]> {
 		.returning({ code: schoolProducts.code });
 	return rows.map((r) => r.code);
 }
+
+/**
+ * One-shot align of the four § 5.1 catalog codes with SEED (insert or overwrite).
+ * Does not touch other product codes. Run only after owner `go`.
+ */
+export async function syncSeedSchoolProducts(db: LimitDb): Promise<string[]> {
+	const codes: string[] = [];
+	for (const [code, product] of Object.entries(SEED_SCHOOL_PRODUCTS)) {
+		const [row] = await db
+			.insert(schoolProducts)
+			.values({ code, ...product })
+			.onConflictDoUpdate({
+				target: schoolProducts.code,
+				set: {
+					kind: product.kind,
+					title: product.title,
+					sessionsCount: product.sessionsCount,
+					durationDays: product.durationDays,
+					amountMinor: product.amountMinor,
+					currency: product.currency,
+					status: product.status,
+					sortOrder: product.sortOrder
+				}
+			})
+			.returning({ code: schoolProducts.code });
+		codes.push(row.code);
+	}
+	return codes;
+}

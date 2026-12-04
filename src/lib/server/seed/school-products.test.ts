@@ -3,7 +3,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { localizedText } from '#lib/validation/site-settings.ts';
 import { schoolProducts } from '../db/schema/school';
 import { testDb, testDbUrl } from '../db/test-db';
-import { SEED_SCHOOL_PRODUCTS, seedSchoolProducts } from './school-products';
+import { SEED_SCHOOL_PRODUCTS, seedSchoolProducts, syncSeedSchoolProducts } from './school-products';
 
 /* docs/10-SCHOOL.md § 5.1; codes — docs/todo.md 11.2. */
 const EXPECTED = {
@@ -62,6 +62,41 @@ describe.skipIf(!testDbUrl)('seed: school products in the database', () => {
 				.where(eq(schoolProducts.code, 'single'));
 			expect(edited).toMatchObject({ title: { en: 'Edited' }, amountMinor: 1, status: 'draft' });
 			expect(await seedSchoolProducts(tx)).toEqual([]);
+		});
+	});
+
+	it('sync overwrites the four § 5.1 codes to seed values', async () => {
+		await inRollback(async (tx) => {
+			await tx
+				.update(schoolProducts)
+				.set({ code: sql`'old-' || ${schoolProducts.id}` })
+				.where(inArray(schoolProducts.code, CODES));
+			await tx.insert(schoolProducts).values({
+				code: 'package_6',
+				kind: 'package',
+				title: { en: 'Stale' },
+				sessionsCount: 6,
+				durationDays: 60,
+				amountMinor: 999,
+				status: 'draft',
+				sortOrder: 50
+			});
+
+			const synced = await syncSeedSchoolProducts(tx);
+			expect(synced.sort()).toEqual(CODES.sort());
+			const rows = await tx
+				.select()
+				.from(schoolProducts)
+				.where(inArray(schoolProducts.code, CODES));
+			expect(rows).toHaveLength(4);
+			for (const row of rows) {
+				expect(row).toMatchObject({
+					...EXPECTED[row.code as keyof typeof EXPECTED],
+					status: 'published',
+					currency: 'AMD'
+				});
+				expect(row.title).toEqual(SEED_SCHOOL_PRODUCTS[row.code].title);
+			}
 		});
 	});
 });

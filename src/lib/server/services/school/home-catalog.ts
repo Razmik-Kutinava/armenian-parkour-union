@@ -7,6 +7,7 @@ import { listBuyableProducts } from './purchase-read';
 
 export type HomeSchoolProduct = {
 	id: string;
+	code: string;
 	kind: 'single' | 'package';
 	title: string;
 	sessionsCount: number;
@@ -22,6 +23,7 @@ export async function listHomeSchoolProducts(
 	const rows = await listBuyableProducts(db);
 	return rows.map((p) => ({
 		id: p.id,
+		code: p.code,
 		kind: p.kind,
 		title: pickLocalized(p.title as LocalizedText, locale),
 		sessionsCount: p.sessionsCount,
