@@ -29,7 +29,9 @@ export const limits = {
 	/** Each volunteer card PDF is drawn on request and fetches the photo and the partner logos. */
 	volunteerPdfPerUser: { windowMs: 60 * 60_000, max: 30 },
 	/** Photo for a volunteer report: private bucket, JPEG / PNG / WebP up to 10 MB. */
-	volunteerReportUploadPerUser: { windowMs: 60 * 60_000, max: 10 }
+	volunteerReportUploadPerUser: { windowMs: 60 * 60_000, max: 10 },
+	/** Admin HTML marketing blast (11.15e). */
+	marketingBlastPerAdmin: { windowMs: 60 * 60_000, max: 5 }
 } satisfies Record<string, LimitRule>;
 
 /* Fixed window per key; `last_request` holds the start of the current window (ms). */

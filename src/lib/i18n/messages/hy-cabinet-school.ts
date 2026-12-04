@@ -70,6 +70,8 @@ export const hyCabinetSchool = {
 		'Տեսախցիկը հասանելի չէ — տեղադրեք թոքենը աշակերտի հեռախոսից։',
 	'cabinet.school.coachToken': 'QR թոքեն',
 	'cabinet.school.coachSubmitScan': 'Նշել',
+	'cabinet.school.coachScanQueued': 'Ցանց չկա — սկանը պահվել է և կուղարկվի միանալուց հետո։',
+	'cabinet.school.coachScanPending': 'Օֆլայն հերթ՝ {count}',
 	'cabinet.school.coachManual': 'Ձեռքով նշում',
 	'cabinet.school.coachManualLead':
 		'Եթե QR-ը չաշխատեց՝ ընտրեք աշակերտին «կգամ»-ից կամ մուտքագրեք email։',

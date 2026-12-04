@@ -69,6 +69,8 @@ export const ruCabinetSchool = {
 	'cabinet.school.coachCameraFallback': 'Камера недоступна — вставьте токен с телефона ученика.',
 	'cabinet.school.coachToken': 'Токен QR',
 	'cabinet.school.coachSubmitScan': 'Отметить',
+	'cabinet.school.coachScanQueued': 'Нет сети — скан сохранён и отправится при подключении.',
+	'cabinet.school.coachScanPending': 'В очереди офлайн: {count}',
 	'cabinet.school.coachManual': 'Ручная отметка',
 	'cabinet.school.coachManualLead':
 		'Если QR не сработал: выберите ученика из «приду» или введите email.',

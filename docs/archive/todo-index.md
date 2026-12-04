@@ -76,4 +76,5 @@
 - 11.11 стопер / remind / escalate / комбо-лестница тренера — `git show 034ea66:docs/todo.md`
 - 11.15a Unique phone (E.164, partial unique, phone_required) — `git show 2a50224:docs/todo.md`
 - 11.15b payout cash_hold — `git show 2d90126:docs/todo.md`
-- 11.15c school funnel — `git show HEAD:docs/todo.md`
+- 11.15c school funnel — `git show b517132:docs/todo.md`
+- 11.15d–e offline scan queue + HTML mailings — `git show HEAD:docs/todo.md`

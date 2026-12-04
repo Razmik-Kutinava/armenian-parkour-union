@@ -72,6 +72,8 @@ export const enCabinetSchool = {
 		'Camera unavailable — paste the token from the pupil phone.',
 	'cabinet.school.coachToken': 'QR token',
 	'cabinet.school.coachSubmitScan': 'Check in',
+	'cabinet.school.coachScanQueued': 'Offline — scan saved and will send when you are back online.',
+	'cabinet.school.coachScanPending': 'Offline queue: {count}',
 	'cabinet.school.coachManual': 'Manual check-in',
 	'cabinet.school.coachManualLead': 'If the QR failed: pick a pupil from «coming» or enter email.',
 	'cabinet.school.coachPupil': 'Pupil (email or id)',

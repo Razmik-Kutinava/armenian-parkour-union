@@ -75,6 +75,7 @@ export const navIcons: Record<AdminIcon, LucideIcon> = {
 	schoolTaxRates: Percent,
 	schoolPayouts: Wallet,
 	schoolFunnel: ListChecks,
+	schoolMailings: Megaphone,
 	settings: Settings,
 	audit: ScrollText,
 	roles: ShieldCheck

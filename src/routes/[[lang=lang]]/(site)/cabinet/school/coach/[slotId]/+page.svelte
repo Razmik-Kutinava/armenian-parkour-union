@@ -82,6 +82,7 @@
 	</section>
 
 	<CoachScanner
+		slotId={data.slot.id}
 		scanError={form?.scanError}
 		result={form?.scanned
 			? {

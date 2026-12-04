@@ -33,7 +33,9 @@
 - 11.14 (волна E) — **бэклог**: банковской выписки нет; не стартовать `/spec` без образца CSV/Excel. Суть: импорт → сопоставление с платежами → расхождения → выгрузка бухгалтеру (`questions.md`).
 - 11.15a GREEN: `0026_users_phone_unique` — E.164 normalize (`validation/phone`), partial unique `users_phone_live_key`, `schoolReady` → `phone_required`, conflict `phone_taken` (cabinet/admin); `guardian_phone` без unique; откат `0026_down.sql`.
 - 11.15b: confirm/paid payout → `cash_hold` если `getCoachCashRestriction.cashBlocked`; draft/cancel можно; hold снимается после deposit (computed).
-- 11.15c: `/admin/school/funnel` + `schoolFunnel` сегменты (active_package/churned/trial_*/no_phone/no_trial); `funnelSegmentUserIds` для 11.15e. Очередь F: офлайн → рассылки.
+- 11.15c: `/admin/school/funnel` + `schoolFunnel` сегменты; `funnelSegmentUserIds` для рассылок.
+- 11.15d: IndexedDB очередь сканов (`scan-offline-queue`) на `CoachScanner`; flush при `online`.
+- 11.15e: `/admin/school/mailings` HTML+text → Resend по сегменту; sanitize; rate `marketingBlastPerAdmin`; audit `school_marketing.send`.
 - Не смешивать с событием федерации (`events`) без явной задачи: слоты школы — свои таблицы.
 
 ## Волонтёрство

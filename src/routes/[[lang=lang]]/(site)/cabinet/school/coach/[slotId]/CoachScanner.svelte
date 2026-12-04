@@ -1,13 +1,20 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import {
+		enqueueScan,
+		flushQueuedScans,
+		listQueuedScans
+	} from '#lib/client/scan-offline-queue.ts';
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 
-	/* docs/10 § 8.3: BarcodeDetector when available; token field as fallback. */
+	/* docs/10 § 8.3 + 11.15d offline queue. */
 
 	let {
+		slotId,
 		scanError,
 		result
 	}: {
+		slotId: string;
 		scanError?: MessageKey;
 		result?: {
 			scanned?: true;
@@ -20,7 +27,37 @@
 	let videoEl = $state<HTMLVideoElement | null>(null);
 	let token = $state('');
 	let cameraError = $state(false);
+	let queuedNote = $state(false);
+	let pendingCount = $state(0);
 	let stream: MediaStream | null = null;
+
+	async function refreshPending() {
+		if (typeof indexedDB === 'undefined') return;
+		pendingCount = (await listQueuedScans(slotId)).length;
+	}
+
+	async function flush() {
+		if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+		const { left } = await flushQueuedScans(slotId, async (queuedToken) => {
+			const body = new FormData();
+			body.set('token', queuedToken);
+			const res = await fetch('?/scan', {
+				method: 'POST',
+				body,
+				headers: { accept: 'application/json' }
+			});
+			return res.ok;
+		});
+		pendingCount = left;
+	}
+
+	$effect(() => {
+		void refreshPending();
+		const onOnline = () => void flush();
+		window.addEventListener('online', onOnline);
+		void flush();
+		return () => window.removeEventListener('online', onOnline);
+	});
 
 	$effect(() => {
 		let cancelled = false;
@@ -88,10 +125,49 @@
 					})}
 		</p>
 	{/if}
+	{#if queuedNote}
+		<p class="rounded-md bg-navy-100 px-3 py-2 text-ink-900" role="status">
+			{t('cabinet.school.coachScanQueued')}
+		</p>
+	{/if}
+	{#if pendingCount > 0}
+		<p class="text-sm text-ink-700" role="status">
+			{t('cabinet.school.coachScanPending', { count: String(pendingCount) })}
+		</p>
+	{/if}
 	{#if scanError}
 		<p class="text-error-fg" role="alert">{t(scanError)}</p>
 	{/if}
-	<form method="POST" action="?/scan" class="flex flex-col gap-3" use:enhance>
+	<form
+		method="POST"
+		action="?/scan"
+		class="flex flex-col gap-3"
+		use:enhance={({ cancel, formData }) => {
+			const value = String(formData.get('token') ?? '').trim();
+			if (!value) return;
+			if (typeof navigator !== 'undefined' && !navigator.onLine) {
+				cancel();
+				void enqueueScan({ slotId, token: value }).then(() => {
+					queuedNote = true;
+					token = '';
+					return refreshPending();
+				});
+				return;
+			}
+			return async ({ result, update }) => {
+				if (result.type === 'error') {
+					await enqueueScan({ slotId, token: value });
+					queuedNote = true;
+					token = '';
+					await refreshPending();
+					return;
+				}
+				await update();
+				queuedNote = false;
+				await flush();
+			};
+		}}
+	>
 		<label class="flex flex-col gap-1">
 			<span class="font-bold text-ink-900">{t('cabinet.school.coachToken')}</span>
 			<input

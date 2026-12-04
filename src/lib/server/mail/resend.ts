@@ -1,6 +1,6 @@
 import { letterHtml } from './layout';
 
-export type Mail = { to: string; subject: string; text: string };
+export type Mail = { to: string; subject: string; text: string; html?: string };
 
 type Log = { info: (message: string) => void; error: (message: string) => void };
 
@@ -54,7 +54,7 @@ export function createMailer({ apiKey, from, dev, siteUrl, fetch, sleep, log }: 
 			to: [mail.to],
 			subject: mail.subject,
 			text: mail.text,
-			html: letterHtml(mail, siteUrl)
+			html: mail.html ?? letterHtml(mail, siteUrl)
 		});
 		const attempt = async (): Promise<Attempt> => {
 			try {
