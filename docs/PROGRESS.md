@@ -6,14 +6,14 @@
 
 ## Сводка
 
-Сайт на https://parkour.am (Fly `fra`, Neon, R2, Resend, CI). Этапы 0–2, 4–10 закрыты; 3 — хвост 3.13 VPOS; **11** — A+B owner-checks; C: 11.12 GREEN.
+Сайт на https://parkour.am (Fly `fra`, Neon, R2, Resend, CI). Этапы 0–2, 4–10 закрыты; 3 — хвост 3.13 VPOS; **11** — A+B owner-checks; D: 11.13 SPEC (ждёт go).
 
 ## Статус
 
 | Параметр | Значение |
 |---|---|
-| Текущий этап | 11 — A+B owner-checks; C 11.12 GREEN |
-| Последнее обновление | 2026-12-04, 11.12 GREEN |
+| Текущий этап | 11 — A+B owner-checks; D 11.13 SPEC |
+| Последнее обновление | 2026-12-04, 11.13 SPEC |
 | База REVIEW этапа | `903a762` (после REVIEW волны B + CI) |
 | Ветка | `master` |
 | Адрес сайта | https://parkour.am |
@@ -38,7 +38,7 @@
 
 ## В работе
 
-- 11.12 — GREEN `63dea71`
+- 11.13 — RED/GREEN (go на `0025`)
 - 3.13: код готов, ждёт банк/VPOS (школу не блокирует).
 - Хвосты: `socials`; exam — `owner-checks` § 6; A+B — «ок» в `owner-checks` § 11.
 
