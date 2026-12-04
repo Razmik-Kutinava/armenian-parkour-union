@@ -178,6 +178,7 @@ export const hy: Partial<Messages> = {
 	'auth.error.birthDate': 'Մուտքագրեք ճիշտ ծննդյան ամսաթիվ։',
 	'auth.error.terms': 'Անհրաժեշտ է ընդունել գաղտնիության քաղաքականությունը և կանոնները։',
 	'auth.error.phone': 'Մուտքագրեք ճիշտ հեռախոսահամար։',
+	'auth.error.phoneTaken': 'Այս համարն արդեն կապված է այլ հաշվի հետ։',
 	'auth.error.invalid': 'Սխալ էլ. փոստ կամ գաղտնաբառ։',
 	'auth.error.blocked': 'Հաշիվն արգելափակված է։ Կապվեք ֆեդերացիայի հետ։',
 	'auth.error.limited': 'Չափազանց շատ փորձեր։ Փորձեք ավելի ուշ։',

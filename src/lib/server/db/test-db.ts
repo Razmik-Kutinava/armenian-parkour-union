@@ -31,6 +31,12 @@ export function testDb() {
 
 type NewTestUser = Partial<typeof users.$inferInsert> & { role?: UserRole };
 
+/** Unique AM-style test phone from UUID tag (11.15a schoolReady needs phone). */
+export function testPhone(tag: string): string {
+	const n = Number(BigInt(`0x${tag.replace(/-/g, '').slice(0, 10)}`) % 10_000_000n);
+	return `+3749${n.toString().padStart(7, '0')}`;
+}
+
 /** A user with a unique email; the tag goes into the last name so searches can find only it. */
 export async function insertUser(tx: LimitDb, values: NewTestUser = {}) {
 	const tag = crypto.randomUUID();
@@ -43,6 +49,7 @@ export async function insertUser(tx: LimitDb, values: NewTestUser = {}) {
 			lastName: tag,
 			birthDate: '1990-01-01',
 			locale: 'en',
+			phone: testPhone(tag),
 			...values
 		})
 		.returning({ id: users.id, email: users.email, lastName: users.lastName });

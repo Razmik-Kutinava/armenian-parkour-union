@@ -54,6 +54,12 @@ export const actions: Actions = {
 		}
 		const ip = event.getClientAddress();
 		const result = await updateProfile(db, actor, event.params.id, parsed.data, ip);
+		if (result === 'phone_taken') {
+			return fail(400, {
+				values: keepValues(form, FIELDS),
+				errors: { phone: 'auth.error.phoneTaken' as const }
+			});
+		}
 		return accountOutcome(result);
 	},
 	role: async (event) => {

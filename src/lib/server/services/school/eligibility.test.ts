@@ -19,7 +19,7 @@ describe.skipIf(!testDbUrl)('school: schoolReady', () => {
 	afterAll(close);
 	const today = new Date('2026-12-02T12:00:00Z');
 
-	it('refuses unverified, missing birth date, blocked, and ≤12 without confirm', async () => {
+	it('refuses unverified, missing birth/phone, blocked, and ≤12 without confirm', async () => {
 		await inRollback(async (tx) => {
 			const unverified = await insertUser(tx, {
 				emailVerified: false,
@@ -29,6 +29,13 @@ describe.skipIf(!testDbUrl)('school: schoolReady', () => {
 
 			const noBirth = await insertUser(tx, { emailVerified: true, birthDate: null });
 			expect(await schoolReady(tx, noBirth.id, today)).toBe('birth_date_missing');
+
+			const noPhone = await insertUser(tx, {
+				emailVerified: true,
+				birthDate: bornYearsAgo(15, today),
+				phone: null
+			});
+			expect(await schoolReady(tx, noPhone.id, today)).toBe('phone_required');
 
 			const blocked = await insertUser(tx, {
 				emailVerified: true,

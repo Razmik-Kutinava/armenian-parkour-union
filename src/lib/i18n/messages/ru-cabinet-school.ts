@@ -23,6 +23,7 @@ export const ruCabinetSchool = {
 	'cabinet.school.error.product': 'Этот тариф недоступен.',
 	'cabinet.school.error.unavailable': 'Заказ временно недоступен.',
 	'cabinet.school.error.ready': 'Доступ к школе ещё не готов.',
+	'cabinet.school.error.phone': 'Укажите телефон в профиле, чтобы пользоваться школой.',
 	'cabinet.school.error.slot': 'Этот слот недоступен.',
 	'cabinet.school.error.slotStarted': 'Слот уже начался.',
 	'cabinet.school.error.full': 'На этом слоте мест больше нет.',

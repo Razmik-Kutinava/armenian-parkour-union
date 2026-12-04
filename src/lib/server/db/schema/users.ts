@@ -9,6 +9,7 @@ import {
 	pgTable,
 	text,
 	timestamp,
+	uniqueIndex,
 	uuid
 } from 'drizzle-orm/pg-core';
 import { membershipLevel, userRole, userStatus } from './enums';
@@ -24,6 +25,7 @@ export const users = pgTable(
 		firstName: text('first_name'),
 		lastName: text('last_name'),
 		birthDate: date('birth_date'),
+		/** E.164 with `+` (11.15a); unique among live rows. */
 		phone: text('phone'),
 		country: char('country', { length: 2 }).default('AM'),
 		city: text('city'),
@@ -55,6 +57,9 @@ export const users = pgTable(
 		index('users_level_idx').on(t.level),
 		index('users_status_idx').on(t.status),
 		index('users_name_idx').on(t.lastName, t.firstName),
+		uniqueIndex('users_phone_live_key')
+			.on(t.phone)
+			.where(sql`${t.phone} IS NOT NULL AND ${t.deletedAt} IS NULL`),
 		check('users_email_lowercase', sql`${t.email} = lower(${t.email})`),
 		check('users_locale_valid', sql`${t.locale} in ('en', 'hy', 'ru')`),
 		check('users_points_balance_non_negative', sql`${t.pointsBalance} >= 0`)

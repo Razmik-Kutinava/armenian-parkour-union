@@ -12,8 +12,8 @@
 
 | Параметр | Значение |
 |---|---|
-| Текущий этап | 11 — F 11.15a Unique phone (SPEC) |
-| Последнее обновление | 2026-12-04, 11.15a Unique phone — SPEC, ждёт go на 0026 |
+| Текущий этап | 11 — F 11.15a Unique phone GREEN |
+| Последнее обновление | 2026-12-04, 11.15a Unique phone GREEN |
 | База REVIEW этапа | `903a762` (после REVIEW волны B + CI) |
 | Ветка | `master` |
 | Адрес сайта | https://parkour.am |
@@ -38,8 +38,8 @@
 
 ## В работе
 
-- **11.15a** Unique phone — SPEC; Migration Gate `0026` ждёт «go» (`docs/todo.md`).
-- 11.14 → бэклог; 11.13 GREEN; A+B owner-checks; хвост `socials`.
+- **11.15a** Unique phone — GREEN (push).
+- 11.14 → бэклог; A+B owner-checks; хвост `socials`.
 
 ## Открытые вопросы (этап 11 и хвосты)
 
@@ -47,7 +47,7 @@
 |---|---|---|
 | 3 | VPOS.am: `amountMinor` AMD — драмы или ×100? | открыт; в коде × 100 |
 | 11 | **11.14** импорт выписки | бэклог — нет выписки |
-| 11 | **11.15a** Unique phone | SPEC; ждёт go на миграцию 0026 |
+| 11 | **11.15a** Unique phone | GREEN — E.164 + unique + phone_required |
 | 6 | Заявка на экзамен из кабинета | на проде; ждёт owner-checks |
 
 ## Сделано (последние 5)

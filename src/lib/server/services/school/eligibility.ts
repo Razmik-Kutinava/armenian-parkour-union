@@ -10,7 +10,12 @@ import { users } from '../../db/schema/users';
 export const SCHOOL_GUARDIAN_MAX_AGE = 12;
 
 export type SchoolReady =
-	'ok' | 'email_unverified' | 'birth_date_missing' | 'guardian_required' | 'user_blocked';
+	| 'ok'
+	| 'email_unverified'
+	| 'birth_date_missing'
+	| 'phone_required'
+	| 'guardian_required'
+	| 'user_blocked';
 
 export function needsSchoolGuardian(birthDate: string, today: Date): boolean {
 	const age = ageOn(birthDate, today);
@@ -27,6 +32,7 @@ export async function schoolReady(
 		.select({
 			emailVerified: users.emailVerified,
 			birthDate: users.birthDate,
+			phone: users.phone,
 			status: users.status
 		})
 		.from(users)
@@ -34,6 +40,7 @@ export async function schoolReady(
 	if (!user || user.status !== 'active') return 'user_blocked';
 	if (!user.emailVerified) return 'email_unverified';
 	if (!user.birthDate || ageOn(user.birthDate, today) === null) return 'birth_date_missing';
+	if (!user.phone) return 'phone_required';
 	if (!needsSchoolGuardian(user.birthDate, today)) return 'ok';
 
 	const [ok] = await db

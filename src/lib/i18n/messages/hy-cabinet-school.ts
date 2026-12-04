@@ -23,6 +23,7 @@ export const hyCabinetSchool = {
 	'cabinet.school.error.product': 'Այս սակագինը հասանելի չէ։',
 	'cabinet.school.error.unavailable': 'Պատվերը ժամանակավորապես անհասանելի է։',
 	'cabinet.school.error.ready': 'Դպրոցի մուտքը դեռ պատրաստ չէ։',
+	'cabinet.school.error.phone': 'Դպրոցից օգտվելու համար պրոֆիլում նշեք հեռախոսահամար։',
 	'cabinet.school.error.slot': 'Այս սլոթը հասանելի չէ։',
 	'cabinet.school.error.slotStarted': 'Սլոթն արդեն սկսվել է։',
 	'cabinet.school.error.full': 'Այս սլոթում տեղ չի մնացել։',

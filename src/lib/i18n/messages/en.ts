@@ -178,6 +178,7 @@ export const en = {
 	'auth.error.birthDate': 'Enter a valid date of birth.',
 	'auth.error.terms': 'You need to accept the privacy policy and the rules.',
 	'auth.error.phone': 'Enter a valid phone number.',
+	'auth.error.phoneTaken': 'This phone number is already linked to another account.',
 	'auth.error.invalid': 'Wrong email or password.',
 	'auth.error.blocked': 'This account is blocked. Contact the federation.',
 	'auth.error.limited': 'Too many attempts. Try again later.',

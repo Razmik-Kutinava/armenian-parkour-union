@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { normalizePhone } from './phone';
 
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 128;
@@ -23,10 +24,18 @@ export const name = z
 	.max(100, { error: 'auth.error.tooLong' });
 export const optional = <T extends z.ZodType>(schema: T) =>
 	z.preprocess(blankToUndefined, schema.optional());
+/** Accepts loose input; stores E.164 (11.15a). */
 export const phone = z
 	.string()
 	.trim()
-	.regex(/^\+?[\d\s()-]{6,20}$/, { error: 'auth.error.phone' });
+	.transform((raw, ctx) => {
+		const normalized = normalizePhone(raw);
+		if (!normalized) {
+			ctx.addIssue({ code: 'custom', message: 'auth.error.phone' });
+			return z.NEVER;
+		}
+		return normalized;
+	});
 
 function parseDate(value: string): { y: number; m: number; d: number } | null {
 	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);

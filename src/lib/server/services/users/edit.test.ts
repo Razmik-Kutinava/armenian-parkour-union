@@ -62,6 +62,16 @@ describe.skipIf(!testDbUrl)('create and edit users (docs/05 section 6)', () => {
 		});
 	});
 
+	it('an existing live phone is reported (11.15a)', async () => {
+		await inRollback(async (tx) => {
+			const actor = await admin(tx);
+			await insertUser(tx, { phone: '+37491000010' });
+			const email = `t-${crypto.randomUUID()}@example.com`;
+			const result = await createUser(tx, actor, { ...adult, email }, IP, TODAY);
+			expect(result).toEqual({ ok: false, error: 'phone_taken' });
+		});
+	});
+
 	it('parent data is kept only for minors (docs/03 section 13)', async () => {
 		await inRollback(async (tx) => {
 			const actor = await admin(tx);

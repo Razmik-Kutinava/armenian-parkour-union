@@ -62,6 +62,11 @@ export const actions: Actions = {
 				profile: { errors: { guardianName: 'auth.error.required' as const }, values }
 			});
 		}
+		if (result === 'phone_taken') {
+			return fail(400, {
+				profile: { errors: { phone: 'auth.error.phoneTaken' as const }, values }
+			});
+		}
 		await syncSchoolAccess(db, user.id);
 		return { profile: { saved: true } };
 	},

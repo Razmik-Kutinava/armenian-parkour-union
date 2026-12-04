@@ -52,13 +52,32 @@ describe.skipIf(!testDbUrl)('cabinet: own profile', () => {
 				name: 'Narek Sargsyan',
 				firstName: 'Narek',
 				lastName: 'Sargsyan',
-				phone: '+374 91 123456',
+				phone: '+37491123456',
 				country: 'AM',
 				city: 'Gyumri',
 				bio: 'Traceur since 2015.',
 				locale: 'ru',
 				birthDate: '1990-01-01'
 			});
+		});
+	});
+
+	it('rejects a phone already used by another live account; soft-delete frees it', async () => {
+		await inRollback(async (tx) => {
+			await insertUser(tx, { phone: '+37491111111' });
+			const user = await insertUser(tx, { birthDate: '1990-01-01', phone: null });
+			expect(await updateOwnProfile(tx, user.id, input({ phone: '+374 91 111111' }), TODAY)).toBe(
+				'phone_taken'
+			);
+			const gone = await insertUser(tx, {
+				phone: '+37492222222',
+				deletedAt: new Date()
+			});
+			expect(await updateOwnProfile(tx, user.id, input({ phone: '+37492222222' }), TODAY)).toBe(
+				'ok'
+			);
+			expect((await row(tx, gone.id)).phone).toBe('+37492222222');
+			expect((await row(tx, user.id)).phone).toBe('+37492222222');
 		});
 	});
 

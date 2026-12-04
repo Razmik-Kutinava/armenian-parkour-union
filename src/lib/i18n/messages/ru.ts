@@ -177,6 +177,7 @@ export const ru: Partial<Messages> = {
 	'auth.error.birthDate': 'Введите корректную дату рождения.',
 	'auth.error.terms': 'Нужно принять политику конфиденциальности и правила.',
 	'auth.error.phone': 'Введите корректный номер телефона.',
+	'auth.error.phoneTaken': 'Этот номер уже привязан к другому аккаунту.',
 	'auth.error.invalid': 'Неверный email или пароль.',
 	'auth.error.blocked': 'Аккаунт заблокирован. Свяжитесь с федерацией.',
 	'auth.error.limited': 'Слишком много попыток. Попробуйте позже.',

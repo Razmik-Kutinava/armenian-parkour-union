@@ -35,6 +35,9 @@ export const actions: Actions = {
 		if (!result.ok && result.error === 'exists') {
 			return fail(400, { values, errors: { email: 'auth.error.exists' as const } });
 		}
+		if (!result.ok && result.error === 'phone_taken') {
+			return fail(400, { values, errors: { phone: 'auth.error.phoneTaken' as const } });
+		}
 		if (!result.ok) error(403, 'Forbidden');
 		// docs/05 section 6: the new user sets a password from the mailed link
 		await mailPasswordLink(parsed.data.email);

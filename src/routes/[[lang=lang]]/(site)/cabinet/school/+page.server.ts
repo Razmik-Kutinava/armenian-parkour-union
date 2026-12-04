@@ -23,6 +23,7 @@ import type { Actions, PageServerLoad } from './$types';
 const ORDER_REFUSED: Record<string, MessageKey> = {
 	email_unverified: 'cabinet.school.error.ready',
 	birth_date_missing: 'cabinet.school.error.ready',
+	phone_required: 'cabinet.school.error.phone',
 	guardian_required: 'cabinet.school.error.ready',
 	user_blocked: 'cabinet.school.error.ready',
 	already_active: 'cabinet.school.error.already',
@@ -34,6 +35,7 @@ const ORDER_REFUSED: Record<string, MessageKey> = {
 const INTENT_REFUSED: Record<string, MessageKey> = {
 	email_unverified: 'cabinet.school.error.ready',
 	birth_date_missing: 'cabinet.school.error.ready',
+	phone_required: 'cabinet.school.error.phone',
 	guardian_required: 'cabinet.school.error.ready',
 	user_blocked: 'cabinet.school.error.ready',
 	not_found: 'cabinet.school.error.slot',

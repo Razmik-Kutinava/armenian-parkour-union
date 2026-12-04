@@ -1,9 +1,11 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import { isMinor } from '#lib/validation/auth.ts';
 import type { OwnProfileInput } from '#lib/validation/cabinet.ts';
+import { normalizePhone } from '#lib/validation/phone.ts';
 import { hasPassword } from '../../auth/credential';
 import type { LimitDb } from '../../auth/rate-limit';
 import { users } from '../../db/schema/users';
+import { isPhoneTaken } from '../users/phone-taken';
 import { isUuid } from '../users/target';
 
 export type OwnProfile = {
@@ -70,7 +72,7 @@ export async function updateOwnProfile(
 	userId: string,
 	data: OwnProfileInput,
 	today = new Date()
-): Promise<'ok' | 'not_found' | 'guardian_required'> {
+): Promise<'ok' | 'not_found' | 'guardian_required' | 'phone_taken'> {
 	if (!isUuid(userId)) return 'not_found';
 	return db.transaction(async (tx) => {
 		const [current] = await tx
@@ -83,19 +85,25 @@ export async function updateOwnProfile(
 		if (minor && (!data.guardianName || !data.guardianPhone || !data.guardianEmail)) {
 			return 'guardian_required';
 		}
+		const phone = data.phone ? (normalizePhone(data.phone) ?? data.phone) : null;
+		if (phone && (await isPhoneTaken(tx, phone, userId))) return 'phone_taken';
+		const guardianPhone =
+			minor && data.guardianPhone
+				? (normalizePhone(data.guardianPhone) ?? data.guardianPhone)
+				: null;
 		await tx
 			.update(users)
 			.set({
 				name: `${data.firstName} ${data.lastName}`,
 				firstName: data.firstName,
 				lastName: data.lastName,
-				phone: data.phone ?? null,
+				phone,
 				country: data.country,
 				city: data.city ?? null,
 				bio: data.bio ?? null,
 				locale: data.locale,
 				guardianName: minor ? data.guardianName! : null,
-				guardianPhone: minor ? data.guardianPhone! : null,
+				guardianPhone: minor ? guardianPhone : null,
 				guardianEmail: minor ? data.guardianEmail! : null
 			})
 			.where(eq(users.id, userId));

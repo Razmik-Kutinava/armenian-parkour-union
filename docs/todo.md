@@ -51,14 +51,10 @@
 ## Фазы
 
 - [x] SPEC
-- [ ] RED
-- [ ] GREEN
+- [x] RED
+- [x] GREEN
 - [ ] push / CI status
 
 ## Migration Gate (0026)
 
-**Меняется:** backfill `users.phone` → E.164; дубликаты среди живых → NULL у младших; `CREATE UNIQUE INDEX users_phone_live_key ON users (phone) WHERE phone IS NOT NULL AND deleted_at IS NULL`.
-
-**Откат:** `DROP INDEX IF EXISTS users_phone_live_key` (`scripts/rollback/0026_down.sql`). Данные после backfill не откатываем (нормализация обратима не нужна).
-
-**Aпрув:** «implement the plan» = **go** на 0026 (номер сдвинут с 0024 → 0026: 0024/0025 заняты школой).
+Applied locally (`npm run db:migrate`). Откат: `scripts/rollback/0026_down.sql`.

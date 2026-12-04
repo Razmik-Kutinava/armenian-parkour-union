@@ -20,7 +20,7 @@ describe('delivery form', () => {
 	it('trims the values; an empty comment is none', () => {
 		expect(deliverySchema.parse(valid)).toEqual({
 			recipientName: 'Ani Petrosyan',
-			phone: '+374 91 000000',
+			phone: '+37491000000',
 			city: 'Gyumri',
 			address: 'Rizhkov 5, apt. 3',
 			comment: null

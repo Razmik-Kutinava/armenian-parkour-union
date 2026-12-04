@@ -24,6 +24,7 @@ export const enCabinetSchool = {
 	'cabinet.school.error.product': 'This tariff is unavailable.',
 	'cabinet.school.error.unavailable': 'Ordering is temporarily unavailable.',
 	'cabinet.school.error.ready': 'School access is not ready yet.',
+	'cabinet.school.error.phone': 'Add a phone number in your profile to use the school.',
 	'cabinet.school.error.slot': 'This slot is unavailable.',
 	'cabinet.school.error.slotStarted': 'The slot has already started.',
 	'cabinet.school.error.full': 'No places left on this slot.',
