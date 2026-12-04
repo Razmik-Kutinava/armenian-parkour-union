@@ -81,7 +81,7 @@
 | name | text not null | отображаемое имя (требование Better Auth) |
 | first_name, last_name | text | |
 | birth_date | date | нужен для возрастных групп |
-| phone | text | |
+| phone | text | E.164 с `+` (11.15a); partial unique среди живых (`deleted_at` null) |
 | country | char(2) default 'AM' | |
 | city | text | |
 | avatar_key | text | |
@@ -96,8 +96,8 @@
 | deleted_at | timestamptz | |
 | created_at, updated_at | timestamptz | |
 
-Индексы: unique(`email`), `role`, `level`, `status`, (`last_name`, `first_name`). Проверки: `email = lower(email)`, `locale in ('en','hy','ru')`, `points_balance >= 0`.
-Правило: источник правды по баллам `points_ledger`, `points_balance` только кэш.
+Индексы: unique(`email`), partial unique(`phone`) WHERE phone IS NOT NULL AND deleted_at IS NULL (`users_phone_live_key`, 11.15a), `role`, `level`, `status`, (`last_name`, `first_name`). Проверки: `email = lower(email)`, `locale in ('en','hy','ru')`, `points_balance >= 0`.
+Правило: источник правды по баллам `points_ledger`, `points_balance` только кэш. Телефон нормализуется при записи (E.164); `guardian_phone` — без unique.
 
 ### `staff_profiles`
 Профиль тренера или судьи. Один пользователь может иметь оба.

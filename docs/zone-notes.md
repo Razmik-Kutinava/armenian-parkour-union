@@ -30,6 +30,7 @@
 - 11.11 GREEN: `0023` stamps `coach_deposit_reminded_at`/`admin_escalated_at`; `runCashStopperDaily` в `runSchoolDaily` — письмо тренеру + всем admin один раз; лестница (единица 15 000): overdue → стопер+стоп новых cash; ≥7д или ≥3×15k → `deposit_hold` на сканер (`assertCoachSlot`); учеников не режем; `school.manage` обходит. Админ `/admin/school/cash` — список open/overdue.
 - 11.12 GREEN: `0024_school_exceptions` — `frozen_at`/`frozen_until`, `cancel_reason`, ledger freeze/extend; админ `/admin/school/packages`; тренер cancel weather/other на слоте → авто +N (`weather_extend_days` default 3) пакетам с «приду»; skip при `package_extend_manual` comment `weather:%`; одна заморозка 1–14д; `session_return` + revive exhausted; откат `scripts/rollback/0024_down.sql` (enum values не снимать).
 - 11.13: `0025_school_payouts` — tax/coach rate versions, payouts, withhold snapshots; gross = session_scan|manual на слотах тренера × ставка; налог Σ floor(gross×bps/10000) на дату конца периода; удержание = unsettled cash (нет admin_confirmed), без auto-settle; `/admin/school/{tax-rates,payouts}`; ЛК `/cabinet/school/coach/{payouts,contract,act}` заглушки; откат `0025_down.sql`.
+- 11.14 (волна E) — **бэклог**: банковской выписки нет; не стартовать `/spec` без образца CSV/Excel. Суть: импорт → сопоставление с платежами → расхождения → выгрузка бухгалтеру (`questions.md`).
 - Не смешивать с событием федерации (`events`) без явной задачи: слоты школы — свои таблицы.
 
 ## Волонтёрство
