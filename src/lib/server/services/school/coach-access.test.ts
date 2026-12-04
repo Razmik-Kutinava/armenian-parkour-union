@@ -3,7 +3,7 @@ import { insertUser, testDb, testDbUrl } from '../../db/test-db';
 import { schoolGroups, trainingPlaces } from '../../db/schema/school';
 import { schoolSlots } from '../../db/schema/school-schedule';
 import { insertCertificate } from '../exams/test-support';
-import { assertCoachSlot, isSchoolCoach } from './coach-access';
+import { assertCoachSlot, isSchoolCoach, listCoachSlots } from './coach-access';
 
 /* docs/10 § 11 / § 16 п.8: live trainer cert + own slot; admin may any slot. */
 
@@ -117,6 +117,19 @@ describe.skipIf(!testDbUrl)('school: coach access', () => {
 
 			const admin = await insertUser(tx, { emailVerified: true, role: 'admin' });
 			expect(await isSchoolCoach(tx, admin.id, 'admin', now)).toBe(true);
+		});
+	});
+
+	it('listCoachSlots hides slots whose group is not published', async () => {
+		await inRollback(async (tx) => {
+			const trainer = await liveTrainer(tx);
+			await makeSlot(tx, trainer.id, 'published');
+			await makeSlot(tx, trainer.id, 'draft');
+			const rows = await listCoachSlots(tx, trainer.id, {
+				now: new Date('2026-12-02T12:00:00Z'),
+				horizonDays: 14
+			});
+			expect(rows).toHaveLength(1);
 		});
 	});
 });

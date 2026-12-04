@@ -60,6 +60,7 @@ export async function listCoachSlots(
 		.where(
 			and(
 				eq(schoolSlots.trainerUserId, trainerUserId),
+				eq(schoolGroups.status, 'published'),
 				isNull(schoolSlots.cancelledAt),
 				gte(schoolSlots.startsAt, now),
 				lte(schoolSlots.startsAt, until)
@@ -147,6 +148,7 @@ export async function listVisibleCoachSlots(
 			.innerJoin(trainingPlaces, eq(trainingPlaces.id, schoolSlots.placeId))
 			.where(
 				and(
+					eq(schoolGroups.status, 'published'),
 					isNull(schoolSlots.cancelledAt),
 					gte(schoolSlots.startsAt, now),
 					lte(schoolSlots.startsAt, until)

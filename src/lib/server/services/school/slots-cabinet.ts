@@ -60,6 +60,7 @@ export async function listCabinetSlots(
 		)
 		.where(
 			and(
+				eq(schoolGroups.status, 'published'),
 				isNull(schoolSlots.cancelledAt),
 				gte(schoolSlots.startsAt, now),
 				lte(schoolSlots.startsAt, until)

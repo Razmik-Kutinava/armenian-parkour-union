@@ -13,7 +13,7 @@
 | Параметр | Значение |
 |---|---|
 | Текущий этап | 11 — F 11.15a–e GREEN |
-| Последнее обновление | 2026-12-04, payout manual adjustments GREEN |
+| Последнее обновление | 2026-12-04, walk 11.x PASS + fix buy/slots; Deploy `f96ea2a` |
 | База REVIEW этапа | `903a762` (после REVIEW волны B + CI) |
 | Ветка | `master` |
 | Адрес сайта | https://parkour.am |
@@ -38,8 +38,8 @@
 
 ## В работе
 
-- A каталог: `fb200b8`, `parkour_dev` sync OK; **prod** sync — нужен `fly` / `PROD_DATABASE_URL`.
-- B выплаты manual adjustments — GREEN `234a3f3` (push); `0027` на dev.
+- Walk 11.x A/B (+ UI C/D/F) на `parkour_dev` PASS; фикс: buy при pending, слоты только published; fixtures soft down.
+- Prod: Deploy `f96ea2a`, catalog sync — 4 тарифа на главной.
 
 ## Открытые вопросы (этап 11 и хвосты)
 

@@ -120,9 +120,14 @@ async function up() {
 			durationDays: null,
 			amountMinor: 3000,
 			currency: 'AMD',
-			status: 'published',
+			status: 'draft',
 			sortOrder: 90
 		});
+	} else {
+		await db
+			.update(schoolProducts)
+			.set({ status: 'draft' })
+			.where(eq(schoolProducts.id, existingProd.id));
 	}
 
 	const [place] = await db
@@ -185,6 +190,14 @@ async function down() {
 		.update(schoolProducts)
 		.set({ status: 'archived' })
 		.where(like(schoolProducts.code, `${TAG}%`));
+	await db.execute(sql`
+		update school_slots
+		set cancelled_at = now(), cancel_reason = 'other'
+		where cancelled_at is null
+		  and group_id in (
+		    select id from school_groups where title->>'en' like 'WALK%'
+		  )
+	`);
 	await db.execute(sql`
 		update certificates
 		set status = 'revoked', revoked_at = now(), revoke_reason = 'walk cleanup'
