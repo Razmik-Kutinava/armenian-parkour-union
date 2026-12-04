@@ -121,6 +121,104 @@ export function schoolActions(
 				status: 'draft'
 			});
 		},
+		'/admin/school/packages?/freeze': async () => {
+			const [pupil] = await sql`
+				insert into users (email, name, first_name, last_name, birth_date, email_verified)
+				values (${`e2e-pkg-pupil-${crypto.randomUUID()}@example.com`}, 'Pkg Pupil', 'Pkg',
+					'Pupil', '2010-01-01', true)
+				returning id`;
+			const [product] = await sql`
+				insert into school_products
+					(code, kind, title, sessions_count, duration_days, amount_minor, currency, status)
+				values (${`e2e_f_${tag().replace(/-/g, '').slice(0, 8)}`}, 'package',
+					${sql.json({ en: 'Freeze pkg' })}, 6, 30, 15000, 'AMD', 'published')
+				returning id, code, kind, title, sessions_count, duration_days, amount_minor, currency`;
+			const [pkg] = await sql`
+				insert into school_packages
+					(user_id, product_id, product_code, product_kind, product_title, sessions_count,
+					 duration_days, amount_minor, currency, status, remaining_sessions, starts_at, ends_at)
+				values (${pupil.id}, ${product.id}, ${product.code}, ${product.kind}, ${product.title},
+					${product.sessions_count}, ${product.duration_days}, ${product.amount_minor},
+					${product.currency}, 'active', 4, now(), now() + interval '20 days')
+				returning id`;
+			await post('/admin/school/packages?/freeze', { packageId: pkg.id, days: '3' });
+		},
+		'/admin/school/packages?/unfreeze': async () => {
+			const [pupil] = await sql`
+				insert into users (email, name, first_name, last_name, birth_date, email_verified)
+				values (${`e2e-unf-pupil-${crypto.randomUUID()}@example.com`}, 'Unf Pupil', 'Unf',
+					'Pupil', '2010-01-01', true)
+				returning id`;
+			const [product] = await sql`
+				insert into school_products
+					(code, kind, title, sessions_count, duration_days, amount_minor, currency, status)
+				values (${`e2e_u_${tag().replace(/-/g, '').slice(0, 8)}`}, 'package',
+					${sql.json({ en: 'Unfreeze pkg' })}, 6, 30, 15000, 'AMD', 'published')
+				returning id, code, kind, title, sessions_count, duration_days, amount_minor, currency`;
+			const [pkg] = await sql`
+				insert into school_packages
+					(user_id, product_id, product_code, product_kind, product_title, sessions_count,
+					 duration_days, amount_minor, currency, status, remaining_sessions, starts_at, ends_at,
+					 frozen_at, frozen_until)
+				values (${pupil.id}, ${product.id}, ${product.code}, ${product.kind}, ${product.title},
+					${product.sessions_count}, ${product.duration_days}, ${product.amount_minor},
+					${product.currency}, 'active', 4, now(), now() + interval '20 days',
+					now(), now() + interval '3 days')
+				returning id`;
+			await post('/admin/school/packages?/unfreeze', { packageId: pkg.id });
+		},
+		'/admin/school/packages?/extend': async () => {
+			const [pupil] = await sql`
+				insert into users (email, name, first_name, last_name, birth_date, email_verified)
+				values (${`e2e-ext-pupil-${crypto.randomUUID()}@example.com`}, 'Ext Pupil', 'Ext',
+					'Pupil', '2010-01-01', true)
+				returning id`;
+			const [product] = await sql`
+				insert into school_products
+					(code, kind, title, sessions_count, duration_days, amount_minor, currency, status)
+				values (${`e2e_e_${tag().replace(/-/g, '').slice(0, 8)}`}, 'package',
+					${sql.json({ en: 'Extend pkg' })}, 6, 30, 15000, 'AMD', 'published')
+				returning id, code, kind, title, sessions_count, duration_days, amount_minor, currency`;
+			const [pkg] = await sql`
+				insert into school_packages
+					(user_id, product_id, product_code, product_kind, product_title, sessions_count,
+					 duration_days, amount_minor, currency, status, remaining_sessions, starts_at, ends_at)
+				values (${pupil.id}, ${product.id}, ${product.code}, ${product.kind}, ${product.title},
+					${product.sessions_count}, ${product.duration_days}, ${product.amount_minor},
+					${product.currency}, 'active', 4, now(), now() + interval '20 days')
+				returning id`;
+			await post('/admin/school/packages?/extend', {
+				packageId: pkg.id,
+				days: '2',
+				reason: 'audit extend'
+			});
+		},
+		'/admin/school/packages?/returnSessions': async () => {
+			const [pupil] = await sql`
+				insert into users (email, name, first_name, last_name, birth_date, email_verified)
+				values (${`e2e-ret-pupil-${crypto.randomUUID()}@example.com`}, 'Ret Pupil', 'Ret',
+					'Pupil', '2010-01-01', true)
+				returning id`;
+			const [product] = await sql`
+				insert into school_products
+					(code, kind, title, sessions_count, duration_days, amount_minor, currency, status)
+				values (${`e2e_r_${tag().replace(/-/g, '').slice(0, 8)}`}, 'package',
+					${sql.json({ en: 'Return pkg' })}, 6, 30, 15000, 'AMD', 'published')
+				returning id, code, kind, title, sessions_count, duration_days, amount_minor, currency`;
+			const [pkg] = await sql`
+				insert into school_packages
+					(user_id, product_id, product_code, product_kind, product_title, sessions_count,
+					 duration_days, amount_minor, currency, status, remaining_sessions, starts_at, ends_at)
+				values (${pupil.id}, ${product.id}, ${product.code}, ${product.kind}, ${product.title},
+					${product.sessions_count}, ${product.duration_days}, ${product.amount_minor},
+					${product.currency}, 'active', 2, now(), now() + interval '20 days')
+				returning id`;
+			await post('/admin/school/packages?/returnSessions', {
+				packageId: pkg.id,
+				count: '1',
+				reason: 'audit return'
+			});
+		},
 		'/admin/school/cash?/settle': async () => {
 			const tid = await trainerOnce();
 			const [pupil] = await sql`

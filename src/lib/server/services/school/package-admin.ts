@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, inArray, sql } from 'drizzle-orm';
+import { and, desc, eq, ilike, inArray, isNotNull, lte } from 'drizzle-orm';
 import { roleCan } from '../../auth/permissions';
 import type { UserRole } from '../../auth/session';
 import type { LimitDb } from '../../auth/rate-limit';
@@ -252,8 +252,8 @@ export async function releaseExpiredFreezes(db: LimitDb, now = new Date()) {
 		.where(
 			and(
 				eq(schoolPackages.status, 'active'),
-				sql`${schoolPackages.frozenUntil} IS NOT NULL`,
-				sql`${schoolPackages.frozenUntil} <= ${now}`
+				isNotNull(schoolPackages.frozenUntil),
+				lte(schoolPackages.frozenUntil, now)
 			)
 		);
 	let n = 0;

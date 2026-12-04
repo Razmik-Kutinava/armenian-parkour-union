@@ -9,13 +9,7 @@ import { isPackageFrozen } from './package-admin';
 /* docs/10 § 8.1: «приду» — plan only; cancel before start; no ledger debit. */
 
 export type AttendRefuse =
-	| SchoolReady
-	| 'not_found'
-	| 'slot_unavailable'
-	| 'slot_started'
-	| 'full'
-	| 'no_intent'
-	| 'frozen';
+	SchoolReady | 'not_found' | 'slot_unavailable' | 'slot_started' | 'full' | 'no_intent' | 'frozen';
 
 export type SetAttend =
 	{ ok: true; intentId: string; reused: boolean } | { ok: false; reason: AttendRefuse };
