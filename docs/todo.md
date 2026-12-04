@@ -53,7 +53,7 @@
 - [x] SPEC
 - [x] RED
 - [x] GREEN
-- [ ] push / CI status
+- [x] push / CI status
 
 ## Migration Gate (0026)
 

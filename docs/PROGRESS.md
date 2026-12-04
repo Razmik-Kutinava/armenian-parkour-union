@@ -38,7 +38,7 @@
 
 ## В работе
 
-- **11.15a** Unique phone — GREEN (push).
+- **11.15a** Unique phone — GREEN `2a50224`.
 - 11.14 → бэклог; A+B owner-checks; хвост `socials`.
 
 ## Открытые вопросы (этап 11 и хвосты)
