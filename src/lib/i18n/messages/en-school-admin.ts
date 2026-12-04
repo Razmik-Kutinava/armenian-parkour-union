@@ -9,7 +9,8 @@ export const enSchoolAdmin = {
 	'admin.nav.schoolPupilPackages': 'Pupil packages',
 	'admin.nav.schoolTaxRates': 'Tax rates',
 	'admin.nav.schoolPayouts': 'Coach payouts',
-	'school.tax.lead': 'Named tax rates with date versions. Leave empty until the accountant provides rates.',
+	'school.tax.lead':
+		'Named tax rates with date versions. Leave empty until the accountant provides rates.',
 	'school.tax.code': 'Code',
 	'school.tax.nameEn': 'Name (EN)',
 	'school.tax.rateBps': 'Rate (basis points, 1000 = 10%)',

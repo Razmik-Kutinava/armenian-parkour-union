@@ -10,8 +10,7 @@ export const ruSchoolAdmin: Record<keyof typeof enSchoolAdmin, string> = {
 	'admin.nav.schoolPupilPackages': 'Пакеты учеников',
 	'admin.nav.schoolTaxRates': 'Налоговые ставки',
 	'admin.nav.schoolPayouts': 'Выплаты тренерам',
-	'school.tax.lead':
-		'Именованные ставки с версиями по дате. Пусто, пока бухгалтер не даст цифры.',
+	'school.tax.lead': 'Именованные ставки с версиями по дате. Пусто, пока бухгалтер не даст цифры.',
 	'school.tax.code': 'Код',
 	'school.tax.nameEn': 'Название (EN)',
 	'school.tax.rateBps': 'Ставка (базисные пункты, 1000 = 10%)',

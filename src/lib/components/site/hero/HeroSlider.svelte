@@ -11,8 +11,9 @@
 	 * docs/08: slides change by themselves only without `prefers-reduced-motion`, stop on hover,
 	 * focus or the pause button (WCAG 2.2.2). 16:9 on wide screens, 4:5 on phones, diagonal cut.
 	 */
-	type Props = { slides: HeroSlideView[]; level?: 1 | 2 };
-	let { slides, level = 1 }: Props = $props();
+	/* eagerFirst: home puts school above the hero, so the first slide is below the fold there. */
+	type Props = { slides: HeroSlideView[]; level?: 1 | 2; eagerFirst?: boolean };
+	let { slides, level = 1, eagerFirst = true }: Props = $props();
 
 	const INTERVAL_MS = 8000;
 	let current = $state(0);
@@ -48,7 +49,7 @@
 				aria-label="{i + 1} / {slides.length}"
 				hidden={i !== current ? true : undefined}
 			>
-				<HeroBlock {slide} level={i === 0 ? level : 2} eager={i === 0} />
+				<HeroBlock {slide} level={i === 0 ? level : 2} eager={eagerFirst && i === 0} />
 			</div>
 		{/each}
 	</div>

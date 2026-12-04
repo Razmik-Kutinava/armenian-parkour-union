@@ -272,9 +272,7 @@ export function schoolActions(
 			}),
 		'/admin/school/payouts?/draft': async () => {
 			const tid = await trainerOnce();
-			await sql`
-				update school_coach_rate_versions set valid_to = '2026-01-01'
-				where coach_user_id = ${tid} and valid_to is null`;
+			await sql`delete from school_coach_rate_versions where coach_user_id = ${tid}`;
 			await sql`
 				insert into school_coach_rate_versions
 					(coach_user_id, amount_minor, currency, valid_from)

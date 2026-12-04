@@ -19,7 +19,7 @@
 
 <SeoHead seo={data.seo} />
 <HomeSchool products={data.schoolProducts} />
-<HeroSlider slides={data.slides} />
+<HeroSlider slides={data.slides} eagerFirst={false} />
 
 {#if data.events.length}
 	<HomeSection title={t('home.events')} more={{ label: t('home.eventsAll'), path: '/events' }}>
