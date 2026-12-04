@@ -57,7 +57,6 @@
 - 2026-12-03 | 11.11 стопер/лестница | `0023`, remind/escalate, cash/scan hold | `034ea66` / `3d269fd`
 - 2026-12-03 | 11.10 наличные | `0022`, receive→confirm→deposit→settle | `59479ef`
 - 2026-12-03 | Deploy волны A | Fly ok; smoke школа | Actions `47102355458`
-- 2026-12-03 | REVIEW волны A | crit-audit CLEAN | `da365f7`
 
 ## Известные проблемы и долги
 
