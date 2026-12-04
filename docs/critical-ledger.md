@@ -5,8 +5,8 @@
 
 | Параметр | Значение |
 |---|---|
-| `last_audited_sha` | `da365f7` |
-| Дата | 2026-12-03 |
+| `last_audited_sha` | (HEAD после REVIEW B — см. историю) |
+| Дата | 2026-12-04 |
 | Вердикт | CLEAN |
 
 ## Находки
@@ -37,6 +37,7 @@
 
 | Дата | Scope | Вердикт | Новых | Коммит |
 |---|---|---|---|---|
+| 2026-12-04 | REVIEW волны B этапа 11 `79bedc6..HEAD`: cash 0022/0023, receive/confirm/deposit/settle, stopper ladder, remind/escalate, coach/admin UI; без bugbot/security (просьба владельца) | CLEAN | 0 (свой проход K1–K5: `requirePermission` settle; pupil confirm→paid через effects+lock; лестница не режет ученика; `school.manage` bypass; cron stamps идемпотентны; миграции additive; гейты: check PASS, prettier PASS, eslint зона cash PASS, vitest cash*+check-in+nav PASS, e2e admin-permissions 4/4; полный Vitest/eslint — зависания, доверяем CI; некритично: stamp remind до send как у package reminders) | (REVIEW commit) |
 | 2026-12-03 | REVIEW волны A этапа 11 `d70edf9..HEAD`: школа 0020/0021, админка, trial/guardian, purchase, cabinet QR/coach check-in, burn/reminders, home, zone rights; без bugbot/security (просьба владельца — общее ревью) | CLEAN | 0 (свой проход K1–K5: `assertCoachSlot`+check-in; `school.manage` admin; cron `CRON_SECRET`; ledger append-only; school_package effects с lock; членство не требуется; гейты: check PASS, lint PASS, зона school PASS; полный Vitest локально — зависания Neon, доверяем CI; некритично: check-in без row-lock на пакет) | `da365f7` |
 | 2026-11-03 | REVIEW долга заявки на экзамен `217ed1c..HEAD`: `exam_applications` (0019), apply/reject, кабинет progress, админ-очередь, dashboard; без bugbot/security (просьба владельца) | CLEAN | 0 (свой проход K1–K5: apply только session userId; reject/list `exams.manage`; email-поиск только `users.read_full`; степень не трогается; миграция additive; гейты: check PASS, prettier PASS, зона exams+coverage+palette PASS, e2e admin-exams 1/1; полный Vitest/eslint локально — таймауты Neon / зависание eslint — известное) | `cf52732` |
 | 2026-11-02 | общий REVIEW этапа 10 (10.0–10.11) `484e637..HEAD` (+ Secure cookie кассира): волонтёрство (миграция 0018, партнёры, книжки, кассиры, отметки, запросы, отчёты, баллы), в том же окне — долг 3.10 (0017) | CLEAN | 0 (bugbot: 0 критичных; security-review: 0 критичных, 1 medium — `apu_cashier` без `Secure`, исправлено `secure: url.protocol === 'https:'`; свой проход: markPerk partnerId+FOR UPDATE, findPublicCard без контактов, cron CRON_SECRET; гейты: check 0, lint чистый; Vitest полный локально — таймауты Neon под параллелью (известное), зона 10.11 и e2e volunteer 6/6 зелёные; e2e cashier после Secure — 2/2) | `6db45d5` |

@@ -6,18 +6,18 @@
 
 ## Сводка
 
-Сайт на https://parkour.am (Fly `fra`, Neon, R2, Resend, CI). Этапы 0–2, 4–10 закрыты; 3 — хвост 3.13 VPOS; **11** — A ждёт owner-checks, B **11.10** GREEN. Онлайн-оплата пакетов в A не нужна.
+Сайт на https://parkour.am (Fly `fra`, Neon, R2, Resend, CI). Этапы 0–2, 4–10 закрыты; 3 — хвост 3.13 VPOS; **11** — A и B ждут owner-checks. Дальше волна C (11.12) или `/deploy` B по апруву.
 
 ## Статус
 
 | Параметр | Значение |
 |---|---|
-| Текущий этап | 11 — A owner-checks; B 11.11 GREEN |
-| Последнее обновление | 2026-12-03, 11.11 cash stopper GREEN |
-| База REVIEW этапа | `79bedc6` (после REVIEW волны A) |
+| Текущий этап | 11 — A+B owner-checks; C не начата |
+| Последнее обновление | 2026-12-04, REVIEW волны B |
+| База REVIEW этапа | (HEAD после этого коммита) |
 | Ветка | `master` |
 | Адрес сайта | https://parkour.am |
-| Последний `/trim` | 2026-12-03 (zone-notes: история 5–10 → archive) |
+| Последний `/trim` | 2026-12-04 |
 
 ## Этапы
 
@@ -34,15 +34,13 @@
 | 8 | Доводка и запуск | закрыт (8.12 с 3.13) |
 | 9 | Обучающий портал | закрыт |
 | 10 | Волонтёрство | закрыт |
-| 11 | Школа (пакеты и посещения) | ждёт проверки владельцем (волна A) |
+| 11 | Школа (пакеты и посещения) | ждёт проверки владельцем (волны A+B) |
 
 ## В работе
 
 - 3.13: код готов, ждёт банк/VPOS (школу не блокирует).
 - Хвосты владельца: `socials`; долг экзамена — `owner-checks` § этап 6.
-- Волна A — ждёт «ок» в `owner-checks` § этап 11 (B не блокирует).
-- Deploy `09df73c`+11.10 (после push) → админ «Подтвердить email» → пробное в ЛК; вычистить моки (оставить владельца).
-- 11.11 — GREEN `034ea66` (+ settle auth `3d269fd`); волна B → `/review`.
+- Волны A+B — «ок» в `owner-checks` § этап 11 (C не блокирует).
 
 ## Открытые вопросы (этап 11 и хвосты)
 
@@ -54,12 +52,11 @@
 
 ## Сделано (последние 5)
 
-- 2026-12-03 | Deploy волны A | Fly Deploy ok, `release_command` migrate; Sentry release `3f7cfb1`; smoke `/` школа EN/HY, админ→login, регистрация+кабинет school | Actions `47102355458`
-- 2026-12-03 | REVIEW волны A этапа 11 (11.0–11.9, `d70edf9..HEAD`) | общее ревью без bugbot/security; crit-audit CLEAN; зона school PASS; practice-queue flake | `da365f7` |
-- 2026-12-03 | 11.9 права зоны | coach/membership/ledger tests; e2e home | `f1229df` / `e59e9fd`
-- 2026-12-03 | 11.8 главная школа | HomeSchool + тарифы; fest hero снят | `2f7e4e2`
-- 2026-12-03 | 11.7 сгорание/письма | `0021`, cron/school, trial offer | `a852fab`
-- 2026-12-03 | 11.1–11.6 ядро школы | схема→админка→trial→покупка→ЛК→сканер | см. `archive/done-stage-11.md`
+- 2026-12-04 | REVIEW волны B этапа 11 (11.10–11.11, `79bedc6..HEAD`) | без bugbot/security; crit-audit CLEAN; cash zone + e2e permissions PASS | (этот коммит)
+- 2026-12-03 | 11.11 стопер/лестница | `0023`, remind/escalate, cash/scan hold | `034ea66` / `3d269fd`
+- 2026-12-03 | 11.10 наличные | `0022`, receive→confirm→deposit→settle | `59479ef`
+- 2026-12-03 | Deploy волны A | Fly ok; smoke школа | Actions `47102355458`
+- 2026-12-03 | REVIEW волны A | crit-audit CLEAN | `da365f7`
 
 ## Известные проблемы и долги
 
@@ -68,3 +65,4 @@
 - `practice-queue` status=all без course: page 1 глобальной очереди на жирной Neon-dev может не видеть свежие фикстуры — тест скоупит по course.
 - Роли Neon: прод `parkour_app`, dev `parkour_dev_app`. UptimeRobot 60 мин. `cron.yml` на часы.
 - Пароль бэкапов — у владельца; в GitHub — `PROD_DATABASE_URL`, `BACKUP_PASSPHRASE`.
+- Полный `npm run lint` / Vitest локально иногда зависают — зона + CI.
