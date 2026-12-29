@@ -17,7 +17,15 @@ const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
 
 export const scrubEmails = (text: string) => text.replace(EMAIL, '[email]');
 
-const scrubArgument = (value: unknown) => scrubEmails(String(value));
+/* Drizzle puts bound values into the thrown message: session tokens, ids, emails. */
+const QUERY_PARAMS = /\nparams: [^\n]*/g;
+
+export const scrubQueryParams = (text: string) =>
+	text.replace(QUERY_PARAMS, '\nparams: [redacted]');
+
+const scrubText = (text: string) => scrubQueryParams(scrubEmails(text));
+
+const scrubArgument = (value: unknown) => scrubText(String(value));
 
 /* A console line arrives as a nameless synthetic exception, and Sentry titles a synthetic one by
  * its function (`POST`): give it a type and drop the flag, so the title is the logged text. */
@@ -65,9 +73,9 @@ export function isMissingChunk(error: unknown) {
 export function scrubEvent(event: ErrorEvent): ErrorEvent | null {
 	if (isSignInMistake(event) || isDroppedConnection(event)) return null;
 	nameConsoleCapture(event);
-	if (event.message) event.message = scrubEmails(event.message);
+	if (event.message) event.message = scrubText(event.message);
 	for (const exception of event.exception?.values ?? []) {
-		if (exception.value) exception.value = scrubEmails(exception.value);
+		if (exception.value) exception.value = scrubText(exception.value);
 	}
 	const args = event.extra?.arguments;
 	if (Array.isArray(args)) event.extra!.arguments = args.map(scrubArgument);
@@ -76,7 +84,7 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent | null {
 }
 
 export function scrubBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb {
-	if (breadcrumb.message) breadcrumb.message = scrubEmails(breadcrumb.message);
+	if (breadcrumb.message) breadcrumb.message = scrubText(breadcrumb.message);
 	const args = breadcrumb.data?.arguments;
 	if (Array.isArray(args)) breadcrumb.data!.arguments = args.map(scrubArgument);
 	return breadcrumb;

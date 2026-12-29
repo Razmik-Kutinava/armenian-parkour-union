@@ -113,7 +113,6 @@ describe('scrubEvent', () => {
 	});
 });
 
-
 describe('isMissingChunk', () => {
 	it('knows a failed chunk load in every browser and nothing else', () => {
 		const chunk = 'https://parkour.am/_app/immutable/nodes/56.Bg7RUYGi.js';

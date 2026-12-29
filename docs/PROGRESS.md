@@ -38,7 +38,7 @@
 
 ## В работе
 
-- Sentry: повтор SELECT при обрыве Neon, вычистка params — SPEC `docs/todo.md`.
+- Sentry: повтор SELECT при обрыве Neon, вычистка params — GREEN, ждёт push.
 
 ## Открытые вопросы (этап 11 и хвосты)
 

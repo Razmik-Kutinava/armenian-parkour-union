@@ -25,7 +25,7 @@ primary_region = "fra"
     interval = "30s"
     method = "GET"
     path = "/"
-    timeout = "5s"
+    timeout = "15s"
 
 [[vm]]
   size = "shared-cpu-1x"

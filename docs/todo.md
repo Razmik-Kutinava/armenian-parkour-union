@@ -36,8 +36,8 @@ npx vitest run src/lib/server/db/retry.test.ts src/lib/monitoring/sentry.test.ts
 ## Фазы
 
 - [x] SPEC
-- [ ] RED
-- [ ] GREEN
+- [x] RED
+- [x] GREEN
 - [ ] push / CI status (не ждать CI)
 
 ## Готово, когда

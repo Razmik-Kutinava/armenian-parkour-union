@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { Sql } from 'postgres';
 import { isReadQuery, isTransientDbError, withReadRetry } from './retry.ts';
+
+const fakeClient = (unsafe: ReturnType<typeof vi.fn>) => ({
+	unsafe: unsafe as unknown as Sql['unsafe']
+});
 
 const shuttingDown = () =>
 	Object.assign(new Error('Failed query: select 1\nparams: secret-token'), {
@@ -9,9 +14,9 @@ const shuttingDown = () =>
 describe('isTransientDbError', () => {
 	it('sees Neon shutdown and a closed pooler socket, not a unique violation', () => {
 		expect(isTransientDbError(shuttingDown())).toBe(true);
-		expect(
-			isTransientDbError(new Error('write CONNECTION_CLOSED ep-example.neon.tech:5432'))
-		).toBe(true);
+		expect(isTransientDbError(new Error('write CONNECTION_CLOSED ep-example.neon.tech:5432'))).toBe(
+			true
+		);
 		expect(isTransientDbError(Object.assign(new Error('duplicate'), { code: '23505' }))).toBe(
 			false
 		);
@@ -33,7 +38,7 @@ describe('withReadRetry', () => {
 			.fn()
 			.mockRejectedValueOnce(shuttingDown())
 			.mockResolvedValueOnce([{ id: 1 }]);
-		const client = { unsafe } as never;
+		const client = fakeClient(unsafe);
 		withReadRetry(client, [0]);
 
 		await expect(client.unsafe('select 1', [])).resolves.toEqual([{ id: 1 }]);
@@ -42,7 +47,7 @@ describe('withReadRetry', () => {
 
 	it('does not repeat INSERT after a dropped connection', async () => {
 		const unsafe = vi.fn().mockRejectedValue(shuttingDown());
-		const client = { unsafe } as never;
+		const client = fakeClient(unsafe);
 		withReadRetry(client, [0]);
 
 		await expect(client.unsafe('insert into t values (1)', [])).rejects.toThrow(/Failed query/);
