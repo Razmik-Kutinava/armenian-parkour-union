@@ -38,6 +38,7 @@ npx vitest run src/lib/server/db/retry.test.ts src/lib/monitoring/sentry.test.ts
 - [x] SPEC
 - [x] RED
 - [x] GREEN
+- [x] CI: mailings types + audit preview then send
 - [ ] push / CI status (не ждать CI)
 
 ## Готово, когда

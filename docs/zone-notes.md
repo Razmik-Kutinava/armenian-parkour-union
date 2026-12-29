@@ -35,7 +35,7 @@
 - 11.15b: confirm/paid payout → `cash_hold` если `getCoachCashRestriction.cashBlocked`; draft/cancel можно; hold снимается после deposit (computed).
 - 11.15c: `/admin/school/funnel` + `schoolFunnel` сегменты; `funnelSegmentUserIds` для рассылок.
 - 11.15d: IndexedDB очередь сканов (`scan-offline-queue`) на `CoachScanner`; flush при `online`.
-- 11.15e: `/admin/school/mailings` HTML+text → Resend по сегменту; sanitize; rate `marketingBlastPerAdmin`; audit `school_marketing.send`.
+- 11.15e: `/admin/school/mailings` HTML+text → Resend по сегменту; sanitize; rate `marketingBlastPerAdmin`; audit `school_marketing.send`. Send только после preview stamp; e2e audit сначала `?/preview`.
 - Каталог § 5.1: seed `onConflictDoNothing`; рассинхрон чинить `syncSeedSchoolProducts` / `npx tsx scripts/sync-school-catalog.ts` только после `go` (не трогает чужие codes). Главная: карточка → `/cabinet/school?product=<code>`.
 - Выплаты: draft принимает `manual_adjustments` (tax|withhold|other + amount + comment); totals = авто + ручные; `other_minor`; audit в `school_payout.draft`; миграция `0027` / откат `0027_down.sql`.
 - Не смешивать с событием федерации (`events`) без явной задачи: слоты школы — свои таблицы.
@@ -100,7 +100,7 @@
 ## Деплой и прод
 
 - Заголовки — `security-headers.ts`; маршрут может задать свой (не перезаписывается). CSP: новый внешний хост — сначала в `csp.config.ts`. `form-action` включает `checkout.vpos.am` — проверить в песочнице 3.13.
-- Sentry: DSN пуст — выкл.; важное — `console.warn`/`error`; source maps только из Deploy.
+- Sentry: DSN пуст — выкл.; важное — `console.warn`/`error`; source maps только из Deploy. Drizzle `params:` в тексте ошибки вычищается (`scrubQueryParams`).
 - Почта: только `createMailer` / `letterHtml`; новое письмо — просто `Mail`.
-- Neon: прод `parkour_app` (Fly), dev `parkour_dev_app` (`.env`); новый объект — под ролью своей базы.
+- Neon: прод `parkour_app` (Fly), dev `parkour_dev_app` (`.env`); новый объект — под ролью своей базы. Обрыв SELECT (`server shutting down`, `CONNECTION_CLOSED`) — `withReadRetry` в `db/index.ts`; запись не повторяется.
 - UptimeRobot 60 мин; частые пинги будят Neon CU. Старые логи деплоев — `archive/done-stage-8.md`.

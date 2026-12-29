@@ -38,7 +38,7 @@
 
 ## В работе
 
-- Sentry: повтор SELECT при обрыве Neon, вычистка params — GREEN, ждёт push.
+- Sentry: повтор SELECT, вычистка params — GREEN `50acf1d`. CI: mailings types + audit preview.
 
 ## Открытые вопросы (этап 11 и хвосты)
 

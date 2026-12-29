@@ -337,12 +337,14 @@ export function schoolActions(
 					(email, name, first_name, last_name, birth_date, email_verified, role, status, phone)
 				values (${`e2e-mail-pupil-${crypto.randomUUID()}@example.com`}, 'Mail Pupil', 'Mail',
 					'Pupil', '2010-01-01', true, 'member', 'active', ${phone})`;
-			await post('/admin/school/mailings?/send', {
+			const blast = {
 				segment: 'no_trial',
 				subject: 'E2e audit mailing',
 				html: '<p>Audit blast</p>',
 				text: 'Audit blast'
-			});
+			};
+			await post('/admin/school/mailings?/preview', blast);
+			await post('/admin/school/mailings?/send', blast);
 		}
 	};
 }

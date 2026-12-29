@@ -5,9 +5,13 @@
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
-	const values = $derived(form?.values ?? {});
-	const previewCount = $derived(form?.previewCount ?? null);
-	const previewSegment = $derived(form?.values?.segment ?? '');
+	const emptyValues = { segment: '', subject: '', text: '', html: '' };
+	const values = $derived(form && 'values' in form && form.values ? form.values : emptyValues);
+	const previewCount = $derived(
+		form && 'previewCount' in form ? (form.previewCount ?? null) : null
+	);
+	const previewSegment = $derived(values.segment);
+	const segmentLabel = $derived(data.segments.find((seg) => seg === values.segment) ?? null);
 	const emails = $derived(form?.emails ?? []);
 	const more = $derived(form?.more ?? 0);
 	let segment = $state('');
@@ -112,8 +116,8 @@
 		<p>
 			{t('school.mailings.confirmText', {
 				count: String(previewCount ?? 0),
-				segment: values.segment
-					? t(`school.funnel.seg.${values.segment}`)
+				segment: segmentLabel
+					? t(`school.funnel.seg.${segmentLabel}`)
 					: t('school.mailings.segmentPlaceholder')
 			})}
 		</p>
