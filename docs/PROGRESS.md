@@ -38,7 +38,7 @@
 
 ## В работе
 
-- Sentry: повтор SELECT, вычистка params — GREEN `50acf1d`. CI: mailings types + audit preview.
+- Sentry: повтор SELECT, вычистка params — GREEN `50acf1d`, push `e017068`. CI queued.
 
 ## Открытые вопросы (этап 11 и хвосты)
 
