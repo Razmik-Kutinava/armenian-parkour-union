@@ -95,7 +95,24 @@ describe('scrubEvent', () => {
 	it('accepts an event without optional parts', () => {
 		expect(scrubEvent({ type: undefined } as ErrorEvent)).toEqual({ type: undefined });
 	});
+
+	it('redacts Drizzle query params so a session token never leaves', () => {
+		const event = {
+			type: undefined,
+			message: 'Failed query: select 1\nparams: leaked-token',
+			exception: {
+				values: [{ type: 'Error', value: 'Failed query: select token\nparams: leaked-token' }]
+			}
+		} as ErrorEvent;
+
+		const out = scrubEvent(event)!;
+
+		expect(JSON.stringify(out)).not.toContain('leaked-token');
+		expect(out.message).toContain('params: [redacted]');
+		expect(out.exception?.values?.[0].value).toContain('params: [redacted]');
+	});
 });
+
 
 describe('isMissingChunk', () => {
 	it('knows a failed chunk load in every browser and nothing else', () => {

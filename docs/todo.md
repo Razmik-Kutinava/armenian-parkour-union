@@ -4,29 +4,26 @@
 
 ## Задача
 
-Ручные корректировки выплат школы — GREEN.
+Патч: Sentry parkour-am — повтор чтения при обрыве Neon и вычистка `params` из ошибок Drizzle.
 
 ## Файлы (ожидаемо)
 
-- `drizzle/0027_school_payout_manual.sql`, `scripts/rollback/0027_down.sql`
-- `src/lib/server/db/schema/school-payouts.ts`
-- `src/lib/server/services/school/{payout-adjustments,payout-calc,payout-draft,payout}.ts`
-- `src/routes/admin/school/payouts/*`, cabinet coach payouts, i18n
+- `src/lib/server/db/retry.ts`, `retry.test.ts`, `index.ts`
+- `src/lib/monitoring/sentry.ts`, `sentry.test.ts`
+- `fly.toml` — timeout проверки `/`
 
 ## Не ломать
 
-1. Авто-расчёт без ручных строк — как раньше.
-2. Confirm cash snapshot + cash_hold.
-3. Без конструктора формул/писем.
-4. Ручные строки только при draft.
+1. INSERT/UPDATE при обрыве не повторять (деньги, баллы).
+2. Уникальность и прочие SQL-ошибки — сразу наружу.
+3. Гость без cookie сессии — без запроса в базу.
+4. Письма и платежи по-прежнему без почты в Sentry.
 
 ## Проверка
 
 ```
-npx vitest run src/lib/server/services/school/payout-adjustments.test.ts src/lib/server/services/school/payout.test.ts
+npx vitest run src/lib/server/db/retry.test.ts src/lib/monitoring/sentry.test.ts
 ```
-
-PASS 6/6. Миграция `0027` на `parkour_dev` применена.
 
 ## Риск
 
@@ -34,17 +31,18 @@ PASS 6/6. Миграция `0027` на `parkour_dev` применена.
 
 ## Читать
 
-- `10` формулы налогов; `02` school_payouts; zone-notes Школа
+- `01` хостинг; zone-notes Деплой; `04` сессия на запросе
 
 ## Фазы
 
 - [x] SPEC
-- [x] RED
-- [x] GREEN
-- [x] push / CI status (не ждать CI)
+- [ ] RED
+- [ ] GREEN
+- [ ] push / CI status (не ждать CI)
 
 ## Готово, когда
 
-1. Draft + manual lines → totals/audit — да.
-2. Без строк — как раньше — да.
-3. UI 3 слота kind/amount/comment — да.
+1. SELECT при `server shutting down` / `CONNECTION_CLOSED` повторяется и проходит.
+2. Запись при том же обрыве не повторяется.
+3. В Sentry нет значений `params` (токен сессии, id).
+4. Проверка Fly `/` не обрывается на холодном Neon (~7 с).

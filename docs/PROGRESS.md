@@ -38,8 +38,7 @@
 
 ## В работе
 
-- Safe mailings: пустой сегмент, preview+emails, stamp перед send, confirm modal.
-- Walk 11.x PASS; buy/slots fix `52ee3f3`; prod catalog 4 тарифа.
+- Sentry: повтор SELECT при обрыве Neon, вычистка params — SPEC `docs/todo.md`.
 
 ## Открытые вопросы (этап 11 и хвосты)
 
